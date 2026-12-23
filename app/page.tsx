@@ -1,16 +1,12 @@
 'use client';
 
 import {
-  ArrowRight,
-  BarChart3,
   Building2,
   CheckCircle2,
+  ChevronRight,
   Droplets,
-  Layers,
-  MapPin,
-  Satellite,
   Shield,
-  TreeDeciduous,
+  Sparkles,
   Trees,
   Users,
 } from 'lucide-react';
@@ -22,45 +18,12 @@ import Footer from '@/components/layout/Footer';
 import type { UserRole } from '@/types';
 import dashboardImage from './dashboard/verdantimage.png';
 
-const CAPABILITIES = [
-  {
-    icon: Satellite,
-    title: 'NASA POWER Satellite Data',
-    description: 'Live 2-metre air temperature (T2M, T2M_MAX, T2M_MIN) with 50 km rural baseline comparison.',
-  },
-  {
-    icon: MapPin,
-    title: '110+ Indian Cities',
-    description: 'Metropolitan centers and Smart Cities Mission locations across all states and union territories.',
-  },
-  {
-    icon: Layers,
-    title: '2D & 3D GIS Heat Mapping',
-    description: 'Interactive Leaflet heat zones with IMD/NDMA severity tiers plus WebGL Mapbox 3D extrusions.',
-  },
-  {
-    icon: TreeDeciduous,
-    title: 'Green Infrastructure Engine',
-    description: 'Prioritised cooling interventions with INR cost estimates, canopy impact, and benefit scores.',
-  },
-  {
-    icon: BarChart3,
-    title: 'Trends & UHI Analytics',
-    description: '30-day urban–rural differentials, 12-month average bar charts, and cross-city benchmarks.',
-  },
-  {
-    icon: Shield,
-    title: 'Policy-Ready Exports',
-    description: 'Download structured CSV datasets, JSON schemas, PNG map snapshots, and printable PDF dossiers.',
-  },
-];
-
 export default function LandingPage() {
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [authRole, setAuthRole] = useState<UserRole>('government');
 
-  // Compact Cooling Preview
-  const [sandboxTrees, setSandboxTrees] = useState(true);
+  // Interactive Front-Page Sandbox
+  const [sandboxTrees, setSandboxTrees] = useState(false);
   const [sandboxRoofs, setSandboxRoofs] = useState(false);
   const [sandboxMisting, setSandboxMisting] = useState(false);
 
@@ -68,7 +31,7 @@ export default function LandingPage() {
   const coolingOffset =
     (sandboxTrees ? 0.8 : 0) + (sandboxRoofs ? 0.6 : 0) + (sandboxMisting ? 0.5 : 0);
   const currentTemp = (baseTemp - coolingOffset).toFixed(1);
-  const citizensProtected = Math.round(coolingOffset * 85000);
+  const citizensSaved = Math.round(coolingOffset * 85000);
 
   const handleOpenAuth = (role: UserRole) => {
     setAuthRole(role);
@@ -76,64 +39,61 @@ export default function LandingPage() {
   };
 
   return (
-    <div className="relative min-h-screen flex flex-col bg-[#090d11] text-gray-100 font-alliance overflow-x-clip">
-      {/* Subtle Ambient Glow */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-x-0 top-0 h-[620px] -z-0 opacity-60"
-        style={{
-          background:
-            'radial-gradient(60% 50% at 50% 0%, rgba(16, 185, 129, 0.16) 0%, rgba(15, 23, 20, 0.0) 70%)',
-        }}
-      />
+    <div className="relative min-h-screen overflow-x-clip flex flex-col bg-[#ecefe8] text-[#1f2b26] font-alliance">
+      {/* Subtle Original Map Background */}
+      <div className="fixed inset-0 -z-0 pointer-events-none">
+        <Image src="/MAP BG.svg" alt="" fill className="object-cover opacity-75" priority />
+      </div>
 
-      {/* Sticky Top Header */}
-      <header className="sticky top-0 z-50 border-b border-white/[0.08] bg-[#090d11]/85 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-5 sm:px-8">
-          <Link href="/" className="flex items-center gap-2.5 shrink-0 group">
+      {/* Header */}
+      <header className="sticky top-0 left-0 right-0 z-50 h-16 bg-[#1f2b26]/95 backdrop-blur-md border-b border-white/10 shadow-sm">
+        <div className="mx-auto flex h-full max-w-7xl items-center justify-between gap-4 px-4 sm:px-8">
+          <Link href="/" className="flex items-center gap-2.5 shrink-0 hover:opacity-90 transition-opacity">
             <div className="relative h-8 w-8 shrink-0">
               <Image
                 src="/favicons/LIGHT-GREEN-LOGO.svg"
                 alt="Climora Logo"
                 fill
-                className="object-contain transition-transform group-hover:scale-105"
+                className="object-contain"
                 unoptimized
                 priority
               />
             </div>
-            <span className="text-lg font-bold tracking-tight text-white">Climora</span>
+            <span className="font-alliance text-xl font-bold text-[#ecefe8] tracking-tight">
+              Climora
+            </span>
           </Link>
 
-          <nav className="hidden md:flex items-center gap-1 rounded-full border border-white/[0.08] bg-white/[0.03] p-1">
+          <nav className="hidden md:flex items-center gap-5">
             <Link
               href="/dashboard"
-              className="rounded-full px-3.5 py-1.5 text-xs font-medium text-gray-300 hover:bg-white/[0.08] hover:text-white transition-colors"
+              className="text-xs font-semibold text-gray-300 hover:text-white transition-colors"
             >
               Live Map
             </Link>
             <Link
               href="/analytics"
-              className="rounded-full px-3.5 py-1.5 text-xs font-medium text-gray-300 hover:bg-white/[0.08] hover:text-white transition-colors"
+              className="text-xs font-semibold text-gray-300 hover:text-white transition-colors"
             >
               Analytics
             </Link>
             <Link
               href="/mitigation"
-              className="rounded-full px-3.5 py-1.5 text-xs font-medium text-gray-300 hover:bg-white/[0.08] hover:text-white transition-colors"
+              className="text-xs font-semibold text-gray-300 hover:text-white transition-colors"
             >
               Mitigation
             </Link>
             <Link
               href="/reports"
-              className="rounded-full px-3.5 py-1.5 text-xs font-medium text-gray-300 hover:bg-white/[0.08] hover:text-white transition-colors"
+              className="text-xs font-semibold text-gray-300 hover:text-white transition-colors"
             >
-              Reports
+              Reports & HAP
             </Link>
             <Link
               href="/citizen"
-              className="rounded-full px-3.5 py-1.5 text-xs font-medium text-gray-300 hover:bg-white/[0.08] hover:text-white transition-colors"
+              className="text-xs font-semibold text-gray-300 hover:text-white transition-colors"
             >
-              Citizen
+              Citizen Action
             </Link>
           </nav>
 
@@ -141,17 +101,17 @@ export default function LandingPage() {
             <button
               type="button"
               onClick={() => handleOpenAuth('citizen')}
-              className="hidden sm:inline-flex items-center rounded-lg border border-white/[0.12] bg-white/[0.04] px-3.5 py-2 text-xs font-medium text-gray-200 hover:bg-white/[0.08] hover:text-white transition-colors cursor-pointer"
+              className="hidden sm:inline-flex items-center rounded-lg bg-white/10 hover:bg-white/20 text-white font-medium px-3.5 py-2 text-xs transition-colors border border-white/15 cursor-pointer"
             >
               Citizen Portal
             </button>
             <button
               type="button"
               onClick={() => handleOpenAuth('government')}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500 px-4 py-2 text-xs font-semibold text-gray-950 hover:bg-emerald-400 transition-colors cursor-pointer shadow-sm"
+              className="inline-flex items-center gap-1 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-gray-950 font-bold px-4 py-2 text-xs transition-colors shadow-sm cursor-pointer"
             >
-              Launch Dashboard
-              <ArrowRight className="h-3.5 w-3.5" />
+              Launch Platform
+              <ChevronRight className="h-3.5 w-3.5" />
             </button>
           </div>
         </div>
@@ -159,337 +119,321 @@ export default function LandingPage() {
 
       <main className="relative z-10 flex-1">
         {/* Hero Section */}
-        <section className="mx-auto max-w-7xl px-5 pt-16 pb-12 sm:px-8 sm:pt-20 sm:pb-16">
-          <div className="mx-auto max-w-3xl text-center">
-            <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-3.5 py-1 text-xs font-medium text-emerald-300">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-              Urban Heat Island Intelligence Platform
+        <section className="mx-auto max-w-7xl px-4 sm:px-8 pt-10 sm:pt-14 pb-10">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#1f2b26]/10 border border-[#1f2b26]/15 mb-4">
+            <Sparkles className="h-3.5 w-3.5 text-[#1f2b26]" />
+            <span className="text-[11px] font-bold text-[#1f2b26] tracking-wide uppercase">
+              Urban Heat Island Intelligence Platform · 100+ Indian Cities
+            </span>
+          </div>
+
+          <h1 className="font-alliance text-4xl sm:text-5xl md:text-6xl lg:text-[76px] leading-[1.04] text-[#1f2b26] tracking-tight lg:tracking-[-2.5px] max-w-4xl">
+            <span className="block">
+              the new <span className="text-[#010103] font-extrabold">blueprint</span>
+            </span>
+            <span className="block">for a climate resilient city.</span>
+          </h1>
+
+          <p className="mt-4 text-base sm:text-lg font-semibold text-[#1f2b26]/85">
+            Climate Intelligence for Cooler, Healthier Cities
+          </p>
+
+          {/* Role Access Gate */}
+          <div className="mt-9 max-w-6xl">
+            <div className="mb-4">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#1f2b26] bg-[#c0ffbd] px-2.5 py-0.5 rounded inline-block">
+                Select Your Access Role to Enter
+              </span>
+              <p className="text-xs sm:text-sm text-gray-700 mt-1.5 font-medium">
+                Verify your role to open tailored dashboard controls, live NASA POWER layers, and action plans:
+              </p>
             </div>
 
-            <h1 className="text-4xl font-bold tracking-tight text-white sm:text-6xl leading-[1.08]">
-              Climate Intelligence for{' '}
-              <span className="text-emerald-400">Cooler, Healthier Cities</span>
-            </h1>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5 items-stretch">
+              {/* Government Portal Card */}
+              <div className="bg-[#1f2b26] text-white rounded-2xl p-5 sm:p-6 border border-[#1f2b26] hover:border-emerald-400/70 transition-all shadow-lg flex flex-col justify-between">
+                <div>
+                  <div className="flex items-center justify-between mb-3.5">
+                    <div className="p-2.5 rounded-xl bg-emerald-500/20 text-emerald-400">
+                      <Building2 className="h-5 w-5" />
+                    </div>
+                    <span className="text-[10px] uppercase font-bold tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                      Official Tier
+                    </span>
+                  </div>
+                  <h3 className="font-alliance text-lg font-bold text-white mb-1.5">
+                    Municipal Authority & Urban Planners
+                  </h3>
+                  <p className="text-xs text-gray-300 leading-relaxed mb-4">
+                    For MCD, BBMP, Town Planning Authorities, and Disaster Management Cells (SDMA).
+                  </p>
+                  <ul className="text-xs text-gray-300 space-y-2 mb-6">
+                    <li className="flex items-center gap-2">
+                      <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" />
+                      Statutory Heat Action Plan (HAP) Dossiers
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" />
+                      Municipal Budget Simulation (₹ Cr)
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" />
+                      Ward Project Rollout Sanctions
+                    </li>
+                  </ul>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => handleOpenAuth('government')}
+                  className="w-full bg-emerald-400 hover:bg-emerald-300 text-gray-950 font-bold py-2.5 px-4 rounded-xl text-xs flex items-center justify-center gap-1.5 transition-colors shadow-sm cursor-pointer"
+                >
+                  Verify & Enter Municipal Portal
+                  <ChevronRight className="h-4 w-4" />
+                </button>
+              </div>
 
-            <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-gray-400 sm:text-lg">
-              Combine live NASA POWER satellite temperature data with OpenStreetMap context to
-              detect urban heat hotspots, quantify UHI intensity across 110+ Indian cities, and
-              prioritise costed green infrastructure interventions.
-            </p>
+              {/* Citizen Portal Card */}
+              <div className="bg-white/95 text-gray-950 rounded-2xl p-5 sm:p-6 border border-[#1f2b26]/15 hover:border-sky-500/70 transition-all shadow-lg flex flex-col justify-between">
+                <div>
+                  <div className="flex items-center justify-between mb-3.5">
+                    <div className="p-2.5 rounded-xl bg-sky-100 text-sky-700">
+                      <Users className="h-5 w-5" />
+                    </div>
+                    <span className="text-[10px] uppercase font-bold tracking-wider px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-700 border border-sky-200">
+                      Public Tier
+                    </span>
+                  </div>
+                  <h3 className="font-alliance text-lg font-bold text-gray-950 mb-1.5">
+                    Citizens & Community Action
+                  </h3>
+                  <p className="text-xs text-gray-600 leading-relaxed mb-4">
+                    For residents, community advocates, and local environmental volunteer groups.
+                  </p>
+                  <ul className="text-xs text-gray-700 space-y-2 mb-6">
+                    <li className="flex items-center gap-2">
+                      <CheckCircle2 className="h-4 w-4 text-sky-600 shrink-0" />
+                      Shaded Walk Navigator & Cool Routes
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <CheckCircle2 className="h-4 w-4 text-sky-600 shrink-0" />
+                      Find Nearest AC Municipal Shelters
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <CheckCircle2 className="h-4 w-4 text-sky-600 shrink-0" />
+                      1-Click Hotspot & Shade Reporting
+                    </li>
+                  </ul>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => handleOpenAuth('citizen')}
+                  className="w-full bg-sky-600 hover:bg-sky-700 text-white font-bold py-2.5 px-4 rounded-xl text-xs flex items-center justify-center gap-1.5 transition-colors shadow-sm cursor-pointer"
+                >
+                  Verify & Enter Citizen Portal
+                  <ChevronRight className="h-4 w-4" />
+                </button>
+              </div>
 
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-              <button
-                type="button"
-                onClick={() => handleOpenAuth('government')}
-                className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-6 py-3 text-sm font-semibold text-gray-950 hover:bg-emerald-400 transition-all cursor-pointer shadow-lg shadow-emerald-950/50"
-              >
-                Enter Platform
-                <ArrowRight className="h-4 w-4" />
-              </button>
+              {/* Researcher Portal Card */}
+              <div className="bg-white/95 text-gray-950 rounded-2xl p-5 sm:p-6 border border-[#1f2b26]/15 hover:border-purple-500/70 transition-all shadow-lg flex flex-col justify-between">
+                <div>
+                  <div className="flex items-center justify-between mb-3.5">
+                    <div className="p-2.5 rounded-xl bg-purple-100 text-purple-700">
+                      <Shield className="h-5 w-5" />
+                    </div>
+                    <span className="text-[10px] uppercase font-bold tracking-wider px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-700 border border-purple-200">
+                      Academic Tier
+                    </span>
+                  </div>
+                  <h3 className="font-alliance text-lg font-bold text-gray-950 mb-1.5">
+                    Climate Scientists & Researchers
+                  </h3>
+                  <p className="text-xs text-gray-600 leading-relaxed mb-4">
+                    For atmospheric research labs, IIT/IISc scholars, and urban meteorologists.
+                  </p>
+                  <ul className="text-xs text-gray-700 space-y-2 mb-6">
+                    <li className="flex items-center gap-2">
+                      <CheckCircle2 className="h-4 w-4 text-purple-600 shrink-0" />
+                      NASA POWER Telemetry Observations
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <CheckCircle2 className="h-4 w-4 text-purple-600 shrink-0" />
+                      5×5 Spatial Grid & NDVI Overlays
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <CheckCircle2 className="h-4 w-4 text-purple-600 shrink-0" />
+                      Raw CSV / JSON Dataset Export
+                    </li>
+                  </ul>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => handleOpenAuth('researcher')}
+                  className="w-full bg-purple-600 hover:bg-purple-700 text-white font-bold py-2.5 px-4 rounded-xl text-xs flex items-center justify-center gap-1.5 transition-colors shadow-sm cursor-pointer"
+                >
+                  Verify & Enter Research Portal
+                  <ChevronRight className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+
+            {/* Interactive Live Cooling Sandbox */}
+            <div className="mt-6 bg-[#1f2b26] text-white rounded-2xl p-5 sm:p-6 border border-white/10 shadow-xl">
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-white/10 pb-4 mb-4">
+                <div>
+                  <span className="text-[10px] font-bold tracking-wider uppercase bg-emerald-500/20 text-emerald-300 px-2.5 py-0.5 rounded-full border border-emerald-500/30 inline-block mb-1.5">
+                    Interactive Cooling Sandbox
+                  </span>
+                  <h3 className="text-base sm:text-lg font-bold text-white">
+                    Try an Action Plan: Simulate urban cooling in real time
+                  </h3>
+                  <p className="text-xs text-gray-300 mt-0.5">
+                    Toggle interventions to estimate surface heat reduction for Delhi.
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-4 bg-black/30 px-4 py-2.5 rounded-xl border border-white/10 shrink-0">
+                  <div className="text-right">
+                    <span className="text-[10px] uppercase font-semibold text-gray-400 block">
+                      Delhi Peak Heat
+                    </span>
+                    <span
+                      className={`text-2xl font-bold tabular-nums ${
+                        coolingOffset > 0 ? 'text-emerald-400' : 'text-red-400'
+                      }`}
+                    >
+                      {currentTemp}°C
+                    </span>
+                  </div>
+                  {coolingOffset > 0 && (
+                    <div className="border-l border-white/10 pl-4">
+                      <span className="text-[10px] uppercase font-semibold text-emerald-400 block">
+                        Cooling Drop
+                      </span>
+                      <span className="text-xl font-bold tabular-nums text-emerald-300">
+                        -{coolingOffset.toFixed(1)}°C
+                      </span>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <button
+                  type="button"
+                  onClick={() => setSandboxTrees(!sandboxTrees)}
+                  className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer ${
+                    sandboxTrees
+                      ? 'bg-emerald-500/15 border-emerald-400/70'
+                      : 'bg-white/[0.04] border-white/10 hover:border-white/25'
+                  }`}
+                >
+                  <div className="flex items-center justify-between mb-1.5">
+                    <Trees className="h-4 w-4 text-emerald-400" />
+                    <span className="text-xs font-bold text-emerald-400">-0.8°C</span>
+                  </div>
+                  <p className="text-xs font-bold text-white">1. Plant 1,200 Shade Trees</p>
+                  <p className="text-[11px] text-gray-400 mt-0.5">Expands roadside canopy cover</p>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setSandboxRoofs(!sandboxRoofs)}
+                  className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer ${
+                    sandboxRoofs
+                      ? 'bg-sky-500/15 border-sky-400/70'
+                      : 'bg-white/[0.04] border-white/10 hover:border-white/25'
+                  }`}
+                >
+                  <div className="flex items-center justify-between mb-1.5">
+                    <Building2 className="h-4 w-4 text-sky-400" />
+                    <span className="text-xs font-bold text-sky-400">-0.6°C</span>
+                  </div>
+                  <p className="text-xs font-bold text-white">2. Solar-Reflective Cool Roofs</p>
+                  <p className="text-[11px] text-gray-400 mt-0.5">Reflects rooftop solar heat</p>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setSandboxMisting(!sandboxMisting)}
+                  className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer ${
+                    sandboxMisting
+                      ? 'bg-cyan-500/15 border-cyan-400/70'
+                      : 'bg-white/[0.04] border-white/10 hover:border-white/25'
+                  }`}
+                >
+                  <div className="flex items-center justify-between mb-1.5">
+                    <Droplets className="h-4 w-4 text-cyan-400" />
+                    <span className="text-xs font-bold text-cyan-400">-0.5°C</span>
+                  </div>
+                  <p className="text-xs font-bold text-white">3. Water Misting Cannons</p>
+                  <p className="text-[11px] text-gray-400 mt-0.5">Transit hub evaporative mist</p>
+                </button>
+              </div>
+
+              <div className="mt-4 pt-3 border-t border-white/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs">
+                <span className="text-gray-300">
+                  {coolingOffset > 0 ? (
+                    <span className="text-emerald-300 font-semibold flex items-center gap-1.5">
+                      <CheckCircle2 className="h-4 w-4 shrink-0" />
+                      Simulated Impact: ~{citizensSaved.toLocaleString('en-IN')} residents protected from severe heat stress.
+                    </span>
+                  ) : (
+                    'Select any intervention above to preview cooling impact.'
+                  )}
+                </span>
+
+                <button
+                  type="button"
+                  onClick={() => handleOpenAuth('government')}
+                  className="bg-emerald-400 hover:bg-emerald-300 text-gray-950 font-bold px-4 py-2 rounded-lg text-xs inline-flex items-center gap-1.5 transition-colors shrink-0 cursor-pointer"
+                >
+                  Launch Full Platform
+                  <ChevronRight className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Live Platform Preview Section */}
+        <section className="mx-auto max-w-7xl px-4 sm:px-8 pt-6 pb-16 border-t border-[#1f2b26]/10">
+          <div className="max-w-6xl">
+            <h2 className="font-alliance text-3xl sm:text-5xl text-[#1f2b26] tracking-tight mb-6">
+              live platform preview
+            </h2>
+
+            <div className="relative w-full aspect-[1141/412] rounded-2xl overflow-hidden shadow-2xl border border-[#1f2b26]/15 bg-[#090d11]">
+              <Image
+                src={dashboardImage}
+                alt="Climora Dashboard - Indian cities heat intelligence"
+                fill
+                className="object-cover"
+              />
+            </div>
+
+            <div className="mt-5 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+              <div className="text-xs sm:text-sm leading-relaxed text-[#1f2b26]">
+                <p className="font-bold">Climora GIS Heat Intelligence · Indian Metropolitan Coverage</p>
+                <p className="text-gray-700">
+                  Active monitoring across Delhi, Mumbai, Bengaluru, Hyderabad, Chennai, Kolkata, and 100+ Indian cities.
+                </p>
+              </div>
               <Link
                 href="/dashboard"
-                className="inline-flex items-center gap-2 rounded-xl border border-white/[0.12] bg-white/[0.04] px-6 py-3 text-sm font-medium text-gray-200 hover:bg-white/[0.08] hover:text-white transition-all"
+                className="px-4 py-2.5 bg-[#1f2b26] hover:bg-black text-white font-semibold rounded-xl text-xs transition-colors shadow-md shrink-0 inline-flex items-center gap-1.5"
               >
-                Explore Live Map
+                Open Interactive Live Map
+                <ChevronRight className="h-3.5 w-3.5" />
               </Link>
             </div>
-          </div>
-
-          {/* Clean Framed Dashboard Preview */}
-          <div className="mx-auto mt-14 max-w-6xl">
-            <div className="overflow-hidden rounded-2xl border border-white/[0.1] bg-[#0f161d] shadow-2xl shadow-black/50">
-              <div className="flex items-center justify-between border-b border-white/[0.06] bg-[#0b1016] px-4 py-2.5">
-                <div className="flex items-center gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
-                </div>
-                <span className="text-[11px] text-gray-400">
-                  climora.app / dashboard · Live Satellite Intelligence
-                </span>
-                <span className="text-[11px] font-medium text-emerald-400">NASA POWER</span>
-              </div>
-              <div className="relative aspect-[1141/460] w-full bg-[#090d11]">
-                <Image
-                  src={dashboardImage}
-                  alt="Climora interactive urban heat island dashboard preview"
-                  fill
-                  className="object-cover object-top"
-                  priority
-                />
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Role Access Portals */}
-        <section className="mx-auto max-w-7xl px-5 py-14 sm:px-8">
-          <div className="mb-8 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-emerald-400">
-                Role-Based Access
-              </p>
-              <h2 className="mt-1 text-2xl font-bold tracking-tight text-white sm:text-3xl">
-                Choose your workspace
-              </h2>
-            </div>
-            <p className="max-w-md text-sm text-gray-400">
-              Tailored controls, data granularity, and reporting workflows for every stakeholder.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
-            {/* Municipal Authority */}
-            <div className="flex flex-col justify-between rounded-2xl border border-white/[0.08] bg-[#0f161d] p-6 transition-colors hover:border-emerald-500/40">
-              <div>
-                <div className="mb-4 flex items-center justify-between">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-400">
-                    <Building2 className="h-5 w-5" />
-                  </div>
-                  <span className="rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-medium text-emerald-300">
-                    Official
-                  </span>
-                </div>
-                <h3 className="text-lg font-semibold text-white">Municipal Planners</h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-gray-400">
-                  For town planning authorities, municipal corporations, and disaster management cells.
-                </p>
-                <ul className="mt-5 space-y-2.5 text-sm text-gray-300">
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
-                    Heat Action Plan (HAP) dossiers
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
-                    Budget simulation in INR (₹ Cr)
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
-                    Ward-level intervention rollout
-                  </li>
-                </ul>
-              </div>
-              <button
-                type="button"
-                onClick={() => handleOpenAuth('government')}
-                className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 py-2.5 text-sm font-semibold text-gray-950 hover:bg-emerald-400 transition-colors cursor-pointer"
-              >
-                Enter Municipal Portal
-                <ArrowRight className="h-4 w-4" />
-              </button>
-            </div>
-
-            {/* Citizen Portal */}
-            <div className="flex flex-col justify-between rounded-2xl border border-white/[0.08] bg-[#0f161d] p-6 transition-colors hover:border-sky-500/40">
-              <div>
-                <div className="mb-4 flex items-center justify-between">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-500/15 text-sky-400">
-                    <Users className="h-5 w-5" />
-                  </div>
-                  <span className="rounded-full border border-sky-500/25 bg-sky-500/10 px-2.5 py-0.5 text-[11px] font-medium text-sky-300">
-                    Public
-                  </span>
-                </div>
-                <h3 className="text-lg font-semibold text-white">Citizens & Community</h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-gray-400">
-                  For residents, commuters, and local community climate resilience groups.
-                </p>
-                <ul className="mt-5 space-y-2.5 text-sm text-gray-300">
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 shrink-0 text-sky-400" />
-                    Shaded route & heat advisories
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 shrink-0 text-sky-400" />
-                    Nearest public cooling shelters
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 shrink-0 text-sky-400" />
-                    Local hotspot & shade reporting
-                  </li>
-                </ul>
-              </div>
-              <button
-                type="button"
-                onClick={() => handleOpenAuth('citizen')}
-                className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl border border-sky-500/30 bg-sky-500/15 px-4 py-2.5 text-sm font-semibold text-sky-200 hover:bg-sky-500/25 transition-colors cursor-pointer"
-              >
-                Enter Citizen Portal
-                <ArrowRight className="h-4 w-4" />
-              </button>
-            </div>
-
-            {/* Researchers */}
-            <div className="flex flex-col justify-between rounded-2xl border border-white/[0.08] bg-[#0f161d] p-6 transition-colors hover:border-purple-500/40">
-              <div>
-                <div className="mb-4 flex items-center justify-between">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-purple-500/15 text-purple-400">
-                    <Shield className="h-5 w-5" />
-                  </div>
-                  <span className="rounded-full border border-purple-500/25 bg-purple-500/10 px-2.5 py-0.5 text-[11px] font-medium text-purple-300">
-                    Academic
-                  </span>
-                </div>
-                <h3 className="text-lg font-semibold text-white">Climate Researchers</h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-gray-400">
-                  For atmospheric labs, university scholars, and urban climatologists.
-                </p>
-                <ul className="mt-5 space-y-2.5 text-sm text-gray-300">
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 shrink-0 text-purple-400" />
-                    NASA POWER daily & monthly feeds
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 shrink-0 text-purple-400" />
-                    5×5 spatial heat grid sampling
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 shrink-0 text-purple-400" />
-                    Raw CSV / JSON dataset export
-                  </li>
-                </ul>
-              </div>
-              <button
-                type="button"
-                onClick={() => handleOpenAuth('researcher')}
-                className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl border border-purple-500/30 bg-purple-500/15 px-4 py-2.5 text-sm font-semibold text-purple-200 hover:bg-purple-500/25 transition-colors cursor-pointer"
-              >
-                Enter Research Portal
-                <ArrowRight className="h-4 w-4" />
-              </button>
-            </div>
-          </div>
-        </section>
-
-        {/* Interactive Cooling Simulation Preview */}
-        <section className="mx-auto max-w-7xl px-5 py-10 sm:px-8">
-          <div className="rounded-2xl border border-white/[0.08] bg-[#0f161d] p-6 sm:p-8">
-            <div className="flex flex-col gap-6 border-b border-white/[0.08] pb-6 md:flex-row md:items-center md:justify-between">
-              <div className="max-w-xl">
-                <p className="text-xs font-semibold uppercase tracking-wider text-emerald-400">
-                  Interactive Preview
-                </p>
-                <h2 className="mt-1 text-2xl font-bold tracking-tight text-white">
-                  Simulate urban cooling in seconds
-                </h2>
-                <p className="mt-1.5 text-sm text-gray-400">
-                  Toggle interventions below to estimate peak temperature reduction for Delhi.
-                </p>
-              </div>
-
-              <div className="flex items-center gap-6 rounded-xl border border-white/[0.08] bg-[#090d11] px-5 py-3.5 shrink-0">
-                <div>
-                  <span className="block text-[11px] text-gray-400">Estimated Peak</span>
-                  <span
-                    className={`text-3xl font-bold tabular-nums ${
-                      coolingOffset > 0 ? 'text-emerald-400' : 'text-red-400'
-                    }`}
-                  >
-                    {currentTemp}°C
-                  </span>
-                </div>
-                <div className="h-10 w-px bg-white/[0.08]" />
-                <div>
-                  <span className="block text-[11px] text-gray-400">Net Reduction</span>
-                  <span className="text-xl font-semibold tabular-nums text-white">
-                    -{coolingOffset.toFixed(1)}°C
-                  </span>
-                  <span className="block text-[11px] text-emerald-400">
-                    ~{citizensProtected.toLocaleString('en-IN')} protected
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <div className="mt-6 grid grid-cols-1 gap-3.5 sm:grid-cols-3">
-              <button
-                type="button"
-                onClick={() => setSandboxTrees(!sandboxTrees)}
-                className={`flex flex-col gap-2 rounded-xl border p-4 text-left transition-all cursor-pointer ${
-                  sandboxTrees
-                    ? 'border-emerald-500/50 bg-emerald-500/10'
-                    : 'border-white/[0.08] bg-[#090d11] hover:border-white/20'
-                }`}
-              >
-                <div className="flex items-center justify-between">
-                  <Trees className="h-5 w-5 text-emerald-400" />
-                  <span className="text-xs font-semibold text-emerald-400">-0.8°C</span>
-                </div>
-                <div>
-                  <p className="text-sm font-semibold text-white">Roadside Shade Trees</p>
-                  <p className="text-xs text-gray-400 mt-0.5">1,200 native canopy trees</p>
-                </div>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setSandboxRoofs(!sandboxRoofs)}
-                className={`flex flex-col gap-2 rounded-xl border p-4 text-left transition-all cursor-pointer ${
-                  sandboxRoofs
-                    ? 'border-sky-500/50 bg-sky-500/10'
-                    : 'border-white/[0.08] bg-[#090d11] hover:border-white/20'
-                }`}
-              >
-                <div className="flex items-center justify-between">
-                  <Building2 className="h-5 w-5 text-sky-400" />
-                  <span className="text-xs font-semibold text-sky-400">-0.6°C</span>
-                </div>
-                <div>
-                  <p className="text-sm font-semibold text-white">High-Albedo Cool Roofs</p>
-                  <p className="text-xs text-gray-400 mt-0.5">Reflective municipal rooftops</p>
-                </div>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setSandboxMisting(!sandboxMisting)}
-                className={`flex flex-col gap-2 rounded-xl border p-4 text-left transition-all cursor-pointer ${
-                  sandboxMisting
-                    ? 'border-cyan-500/50 bg-cyan-500/10'
-                    : 'border-white/[0.08] bg-[#090d11] hover:border-white/20'
-                }`}
-              >
-                <div className="flex items-center justify-between">
-                  <Droplets className="h-5 w-5 text-cyan-400" />
-                  <span className="text-xs font-semibold text-cyan-400">-0.5°C</span>
-                </div>
-                <div>
-                  <p className="text-sm font-semibold text-white">Transit Misting Hubs</p>
-                  <p className="text-xs text-gray-400 mt-0.5">Evaporative station cooling</p>
-                </div>
-              </button>
-            </div>
-          </div>
-        </section>
-
-        {/* Core Capabilities Grid */}
-        <section className="mx-auto max-w-7xl px-5 pt-10 pb-20 sm:px-8">
-          <div className="mb-8">
-            <p className="text-xs font-semibold uppercase tracking-wider text-emerald-400">
-              Platform Capabilities
-            </p>
-            <h2 className="mt-1 text-2xl font-bold tracking-tight text-white sm:text-3xl">
-              Built for real-world urban heat planning
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {CAPABILITIES.map((item) => (
-              <div
-                key={item.title}
-                className="rounded-xl border border-white/[0.07] bg-[#0f161d]/70 p-5"
-              >
-                <item.icon className="h-5 w-5 text-emerald-400" />
-                <h3 className="mt-3 text-sm font-semibold text-white">{item.title}</h3>
-                <p className="mt-1.5 text-xs leading-relaxed text-gray-400">{item.description}</p>
-              </div>
-            ))}
           </div>
         </section>
       </main>
 
       <Footer />
 
+      {/* Role Verification & Authentication Dialog */}
       <AuthModal open={authModalOpen} onOpenChange={setAuthModalOpen} defaultRole={authRole} />
     </div>
   );

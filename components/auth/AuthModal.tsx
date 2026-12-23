@@ -42,25 +42,39 @@ export function AuthModal({ open, onOpenChange, defaultRole }: AuthModalProps) {
 
   const [activeRole, setActiveRole] = useState<UserRole>(defaultRole || userRole);
 
-  // Form Fields - Government
-  const [govName, setGovName] = useState(userProfile?.role === 'government' ? userProfile.name : 'Dr. Rajesh Verma');
-  const [govEmail, setGovEmail] = useState(userProfile?.role === 'government' ? userProfile.email : 'r.verma@mcd.gov.in');
-  const [govDepartment, setGovDepartment] = useState('Municipal Corporation of Delhi (MCD) · Urban Resilience Cell');
-  const [govOfficerId, setGovOfficerId] = useState('MCD-URC-7491');
-  const [govPasscode, setGovPasscode] = useState('MCD-2026');
+  // Form Fields - Government (start empty so authentication is explicit; use demo button to auto-fill)
+  const [govName, setGovName] = useState(userProfile?.role === 'government' ? userProfile.name : '');
+  const [govEmail, setGovEmail] = useState(userProfile?.role === 'government' ? userProfile.email : '');
+  const [govDepartment, setGovDepartment] = useState(
+    userProfile?.role === 'government' ? userProfile.organization || '' : '',
+  );
+  const [govOfficerId, setGovOfficerId] = useState(
+    userProfile?.role === 'government' ? userProfile.officerId || '' : '',
+  );
+  const [govPasscode, setGovPasscode] = useState('');
 
   // Form Fields - Citizen
-  const [citizenName, setCitizenName] = useState(userProfile?.role === 'citizen' ? userProfile.name : 'Priya Sundaram');
-  const [citizenPhone, setCitizenPhone] = useState('+91 98712 34567');
-  const [citizenWard, setCitizenWard] = useState('Ward 24 - Dwarka Sector 12, New Delhi');
-  const [citizenOtp, setCitizenOtp] = useState('492018');
+  const [citizenName, setCitizenName] = useState(userProfile?.role === 'citizen' ? userProfile.name : '');
+  const [citizenPhone, setCitizenPhone] = useState('');
+  const [citizenWard, setCitizenWard] = useState(
+    userProfile?.role === 'citizen' ? userProfile.organization || '' : '',
+  );
+  const [citizenOtp, setCitizenOtp] = useState('');
   const [otpSent, setOtpSent] = useState(false);
 
   // Form Fields - Researcher
-  const [researcherName, setResearcherName] = useState(userProfile?.role === 'researcher' ? userProfile.name : 'Prof. A. Sengupta');
-  const [researcherEmail, setResearcherEmail] = useState(userProfile?.role === 'researcher' ? userProfile.email : 'asengupta@iitd.ac.in');
-  const [researcherInstitution, setResearcherInstitution] = useState('Centre for Atmospheric Sciences, IIT Delhi');
-  const [researcherScholarId, setResearcherScholarId] = useState('IITD-CAS-2026');
+  const [researcherName, setResearcherName] = useState(
+    userProfile?.role === 'researcher' ? userProfile.name : '',
+  );
+  const [researcherEmail, setResearcherEmail] = useState(
+    userProfile?.role === 'researcher' ? userProfile.email : '',
+  );
+  const [researcherInstitution, setResearcherInstitution] = useState(
+    userProfile?.role === 'researcher' ? userProfile.organization || '' : '',
+  );
+  const [researcherScholarId, setResearcherScholarId] = useState(
+    userProfile?.role === 'researcher' ? userProfile.officerId || '' : '',
+  );
 
   // Validation Error State
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -156,8 +170,8 @@ export function AuthModal({ open, onOpenChange, defaultRole }: AuthModalProps) {
         setErrorMessage('Please provide a valid 10-digit mobile number.');
         return;
       }
-      if (!citizenOtp.trim()) {
-        setErrorMessage('Please enter the 6-digit SMS OTP verification code.');
+      if (!citizenOtp.trim() || !/^\d{6}$/.test(citizenOtp.trim())) {
+        setErrorMessage('Please enter a valid 6-digit SMS OTP verification code (click Send Code for demo OTP).');
         return;
       }
 
@@ -305,10 +319,11 @@ export function AuthModal({ open, onOpenChange, defaultRole }: AuthModalProps) {
               </div>
 
               <div>
-                <label className="text-[11px] font-semibold text-gray-300 block mb-1">
+                <label htmlFor="auth-gov-name" className="text-[11px] font-semibold text-gray-300 block mb-1">
                   Officer Full Name
                 </label>
                 <input
+                  id="auth-gov-name"
                   type="text"
                   required
                   value={govName}
@@ -319,12 +334,13 @@ export function AuthModal({ open, onOpenChange, defaultRole }: AuthModalProps) {
               </div>
 
               <div>
-                <label className="text-[11px] font-semibold text-gray-300 block mb-1">
+                <label htmlFor="auth-gov-email" className="text-[11px] font-semibold text-gray-300 block mb-1">
                   Official Government Domain Email <span className="text-emerald-400">(*.gov.in / *.nic.in)</span>
                 </label>
                 <div className="relative">
                   <Mail className="h-3.5 w-3.5 text-gray-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
                   <input
+                    id="auth-gov-email"
                     type="email"
                     required
                     value={govEmail}
@@ -338,10 +354,11 @@ export function AuthModal({ open, onOpenChange, defaultRole }: AuthModalProps) {
 
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="text-[11px] font-semibold text-gray-300 block mb-1">
+                  <label htmlFor="auth-gov-id" className="text-[11px] font-semibold text-gray-300 block mb-1">
                     Officer Service ID / Code
                   </label>
                   <input
+                    id="auth-gov-id"
                     type="text"
                     required
                     value={govOfficerId}
@@ -351,12 +368,13 @@ export function AuthModal({ open, onOpenChange, defaultRole }: AuthModalProps) {
                   />
                 </div>
                 <div>
-                  <label className="text-[11px] font-semibold text-gray-300 block mb-1">
+                  <label htmlFor="auth-gov-pass" className="text-[11px] font-semibold text-gray-300 block mb-1">
                     Municipal Passcode
                   </label>
                   <div className="relative">
                     <KeyRound className="h-3.5 w-3.5 text-gray-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
                     <input
+                      id="auth-gov-pass"
                       type="password"
                       required
                       value={govPasscode}
@@ -369,10 +387,11 @@ export function AuthModal({ open, onOpenChange, defaultRole }: AuthModalProps) {
               </div>
 
               <div>
-                <label className="text-[11px] font-semibold text-gray-300 block mb-1">
+                <label htmlFor="auth-gov-dept" className="text-[11px] font-semibold text-gray-300 block mb-1">
                   Department / Authority
                 </label>
                 <input
+                  id="auth-gov-dept"
                   type="text"
                   required
                   value={govDepartment}
@@ -401,10 +420,11 @@ export function AuthModal({ open, onOpenChange, defaultRole }: AuthModalProps) {
               </div>
 
               <div>
-                <label className="text-[11px] font-semibold text-gray-300 block mb-1">
+                <label htmlFor="auth-citizen-name" className="text-[11px] font-semibold text-gray-300 block mb-1">
                   Resident Full Name
                 </label>
                 <input
+                  id="auth-citizen-name"
                   type="text"
                   required
                   value={citizenName}
@@ -415,10 +435,11 @@ export function AuthModal({ open, onOpenChange, defaultRole }: AuthModalProps) {
               </div>
 
               <div>
-                <label className="text-[11px] font-semibold text-gray-300 block mb-1">
+                <label htmlFor="auth-citizen-ward" className="text-[11px] font-semibold text-gray-300 block mb-1">
                   Residential Ward & Locality
                 </label>
                 <input
+                  id="auth-citizen-ward"
                   type="text"
                   required
                   value={citizenWard}
@@ -429,13 +450,14 @@ export function AuthModal({ open, onOpenChange, defaultRole }: AuthModalProps) {
               </div>
 
               <div>
-                <label className="text-[11px] font-semibold text-gray-300 block mb-1">
+                <label htmlFor="auth-citizen-phone" className="text-[11px] font-semibold text-gray-300 block mb-1">
                   Mobile Number (SMS OTP Verification)
                 </label>
                 <div className="flex gap-2">
                   <div className="relative flex-1">
                     <Phone className="h-3.5 w-3.5 text-gray-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
                     <input
+                      id="auth-citizen-phone"
                       type="tel"
                       required
                       value={citizenPhone}
@@ -455,19 +477,20 @@ export function AuthModal({ open, onOpenChange, defaultRole }: AuthModalProps) {
               </div>
 
               <div>
-                <label className="text-[11px] font-semibold text-gray-300 block mb-1">
+                <label htmlFor="auth-citizen-otp" className="text-[11px] font-semibold text-gray-300 block mb-1">
                   6-Digit SMS Verification OTP
                 </label>
                 <input
+                  id="auth-citizen-otp"
                   type="text"
                   required
                   maxLength={6}
                   value={citizenOtp}
                   onChange={(e) => setCitizenOtp(e.target.value)}
-                  placeholder="492018"
+                  placeholder="Enter 6-digit OTP"
                   className="w-full bg-gray-900 border border-gray-700 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:ring-1 focus:ring-sky-500 font-mono tracking-widest text-center"
                 />
-                <p className="text-[10px] text-gray-400 mt-1 text-center">Demo OTP is 492018</p>
+                <p className="text-[10px] text-gray-400 mt-1 text-center">Click Send Code above for demo OTP (492018)</p>
               </div>
             </div>
           )}
@@ -489,10 +512,11 @@ export function AuthModal({ open, onOpenChange, defaultRole }: AuthModalProps) {
               </div>
 
               <div>
-                <label className="text-[11px] font-semibold text-gray-300 block mb-1">
+                <label htmlFor="auth-res-name" className="text-[11px] font-semibold text-gray-300 block mb-1">
                   Scientist / Scholar Full Name
                 </label>
                 <input
+                  id="auth-res-name"
                   type="text"
                   required
                   value={researcherName}
@@ -503,10 +527,11 @@ export function AuthModal({ open, onOpenChange, defaultRole }: AuthModalProps) {
               </div>
 
               <div>
-                <label className="text-[11px] font-semibold text-gray-300 block mb-1">
+                <label htmlFor="auth-res-email" className="text-[11px] font-semibold text-gray-300 block mb-1">
                   Institutional Email <span className="text-purple-400">(*.ac.in / *.edu)</span>
                 </label>
                 <input
+                  id="auth-res-email"
                   type="email"
                   required
                   value={researcherEmail}
@@ -518,10 +543,11 @@ export function AuthModal({ open, onOpenChange, defaultRole }: AuthModalProps) {
 
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="text-[11px] font-semibold text-gray-300 block mb-1">
+                  <label htmlFor="auth-res-inst" className="text-[11px] font-semibold text-gray-300 block mb-1">
                     University / Lab
                   </label>
                   <input
+                    id="auth-res-inst"
                     type="text"
                     required
                     value={researcherInstitution}
@@ -531,10 +557,11 @@ export function AuthModal({ open, onOpenChange, defaultRole }: AuthModalProps) {
                   />
                 </div>
                 <div>
-                  <label className="text-[11px] font-semibold text-gray-300 block mb-1">
+                  <label htmlFor="auth-res-id" className="text-[11px] font-semibold text-gray-300 block mb-1">
                     Scholar ID
                   </label>
                   <input
+                    id="auth-res-id"
                     type="text"
                     required
                     value={researcherScholarId}

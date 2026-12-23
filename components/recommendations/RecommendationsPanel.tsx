@@ -104,7 +104,7 @@ export function RecommendationsPanel() {
         <CardTitle className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-gray-300">
           <span className="flex items-center gap-2">
             <TreeDeciduous className="h-3.5 w-3.5 text-emerald-400" />
-            Cooling Interventions
+            Green Infrastructure
           </span>
           <span className="text-[11px] font-medium normal-case tracking-normal text-emerald-400">
             {implementedRecommendations.length}/{recommendations.length} allocated
