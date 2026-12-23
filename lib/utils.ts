@@ -14,13 +14,13 @@ export function formatTemperatureDifference(temp: number): string {
 }
 
 export function formatNumber(num: number): string {
-  return new Intl.NumberFormat('en-CA').format(num);
+  return new Intl.NumberFormat('en-IN').format(num);
 }
 
 export function formatCurrency(amount: number): string {
-  return new Intl.NumberFormat('en-CA', {
+  return new Intl.NumberFormat('en-IN', {
     style: 'currency',
-    currency: 'CAD',
+    currency: 'INR',
     minimumFractionDigits: 0,
     maximumFractionDigits: 0,
   }).format(amount);
@@ -37,19 +37,17 @@ export function formatArea(area: number): string {
 }
 
 export function getHeatSeverityColor(temperature: number): string {
-  if (temperature >= 40) return '#7f1d1d'; // extreme - red-900
-  if (temperature >= 35) return '#dc2626'; // high - red-600
-  if (temperature >= 30) return '#f97316'; // moderate - orange-500
-  if (temperature >= 25) return '#facc15'; // low - yellow-400
-  return '#22c55e'; // cool - green-500
+  if (temperature >= 44) return '#7f1d1d'; // extreme - dark red
+  if (temperature >= 40) return '#dc2626'; // high - red
+  if (temperature >= 36) return '#f97316'; // moderate - orange
+  return '#22c55e'; // low - green
 }
 
 export function getHeatSeverityLabel(temperature: number): string {
-  if (temperature >= 40) return 'Extreme';
-  if (temperature >= 35) return 'High';
-  if (temperature >= 30) return 'Moderate';
-  if (temperature >= 25) return 'Low';
-  return 'Cool';
+  if (temperature >= 44) return 'Extreme';
+  if (temperature >= 40) return 'High';
+  if (temperature >= 36) return 'Moderate';
+  return 'Low';
 }
 
 export function getPriorityColor(priority: 'low' | 'medium' | 'high' | 'critical'): string {

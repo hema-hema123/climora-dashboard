@@ -9,8 +9,10 @@ import {
   Polygon,
   Popup,
   TileLayer,
+  Tooltip as LeafletTooltip,
   useMap,
 } from 'react-leaflet';
+import { useNASAHeatGrid } from '@/hooks/useClimateData';
 import {
   generateHeatZones,
   generateInfrastructurePoints,
@@ -19,7 +21,7 @@ import {
   generateVegetationAreas,
 } from '@/lib/data';
 import { useDashboardStore } from '@/lib/store';
-import { getInfrastructureIcon, getPriorityColor } from '@/lib/utils';
+import { getHeatSeverityColor, getInfrastructureIcon, getPriorityColor } from '@/lib/utils';
 
 const DEFAULT_MAPBOX_TOKEN =
   typeof atob !== 'undefined'
@@ -100,7 +102,13 @@ export function HeatMap() {
 
   const [isMounted, setIsMounted] = useState(false);
   const [mapStyle, setMapStyle] = useState<'clean' | 'dark' | 'satellite' | 'osm'>('clean');
+  const [showNasaGrid, setShowNasaGrid] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
+  const { data: nasaHeatGrid, isFetching: isGridFetching } = useNASAHeatGrid(
+    selectedCity,
+    selectedDate,
+    5,
+  );
 
   const tileLayerConfig = {
     clean: {
@@ -212,7 +220,7 @@ export function HeatMap() {
                       ? '#dc2626'
                       : zone.severity === 'moderate'
                         ? '#f97316'
-                        : '#facc15',
+                        : '#22c55e',
                 fillOpacity: 0.35,
                 color:
                   zone.id === selectedHeatZone?.id
@@ -223,7 +231,7 @@ export function HeatMap() {
                         ? '#dc2626'
                         : zone.severity === 'moderate'
                           ? '#f97316'
-                          : '#facc15',
+                          : '#22c55e',
                 weight: zone.id === selectedHeatZone?.id ? 4 : 2,
               }}
               eventHandlers={{
@@ -233,6 +241,9 @@ export function HeatMap() {
                 },
               }}
             >
+              <LeafletTooltip direction="center" permanent className="!bg-gray-950/85 !text-white !border-gray-700 !text-[10px] !font-semibold !px-1.5 !py-0.5 !rounded !shadow">
+                {zone.name} · {zone.avgTemperature.toFixed(1)}°C
+              </LeafletTooltip>
               <Popup>
                 <div className="text-sm p-1">
                   <p className="font-bold text-base mb-1 text-gray-900">{zone.name}</p>
@@ -245,6 +256,33 @@ export function HeatMap() {
                 </div>
               </Popup>
             </Polygon>
+          ))}
+
+        {/* NASA POWER 5x5 Heat Grid Layer (Algorithm 3 / IT-03) */}
+        {activeLayers.includes('heat') &&
+          showNasaGrid &&
+          nasaHeatGrid?.map((point, idx) => (
+            <CircleMarker
+              key={`nasa-grid-${idx}`}
+              center={[point.lat, point.lng]}
+              radius={14}
+              pathOptions={{
+                fillColor: getHeatSeverityColor(point.temperature),
+                fillOpacity: 0.45,
+                color: '#ffffff',
+                weight: 1,
+                opacity: 0.6,
+              }}
+            >
+              <Popup>
+                <div className="text-xs p-1">
+                  <p className="font-bold text-gray-900">NASA POWER Grid Point #{idx + 1}</p>
+                  <p className="text-gray-700">Lat/Lng: {point.lat.toFixed(3)}, {point.lng.toFixed(3)}</p>
+                  <p className="text-gray-700">T2M Air Temp: <strong>{point.temperature.toFixed(1)}°C</strong></p>
+                  <p className="text-gray-700">Surface Est.: <strong>{point.surfaceTemperature.toFixed(1)}°C</strong></p>
+                </div>
+              </Popup>
+            </CircleMarker>
           ))}
 
         {/* Recommendations Layer */}
@@ -378,6 +416,9 @@ export function HeatMap() {
                 weight: 2,
               }}
             >
+              <LeafletTooltip direction="top" permanent className="!bg-purple-950/90 !text-purple-100 !border-purple-500/60 !text-[10px] !font-semibold !px-1.5 !py-0.5 !rounded">
+                {sensor.temperature.toFixed(1)}°C
+              </LeafletTooltip>
               <Popup>
                 <div className="text-sm p-1">
                   <p className="font-bold text-base mb-1 text-gray-900">{sensor.name}</p>
@@ -455,6 +496,29 @@ export function HeatMap() {
         </button>
 
         <div className="h-4 w-px bg-gray-700 mx-0.5" />
+
+        <button
+          type="button"
+          onClick={() => {
+            const next = !showNasaGrid;
+            setShowNasaGrid(next);
+            showToast(
+              next
+                ? '📡 NASA POWER 5×5 (25-point) heat grid overlay enabled'
+                : 'NASA POWER 5×5 heat grid overlay hidden',
+              'info',
+            );
+          }}
+          className={`px-2 py-1 rounded transition-all cursor-pointer flex items-center gap-1 border text-[11px] font-semibold ${
+            showNasaGrid
+              ? 'bg-amber-600/90 text-white border-amber-400'
+              : 'bg-gray-900 text-gray-300 border-gray-700 hover:text-white'
+          }`}
+          title="Toggle live 5×5 NASA POWER daily temperature grid (Algorithm 3)"
+        >
+          <span>📡</span>
+          <span>{isGridFetching && showNasaGrid ? '5×5...' : '5×5 Grid'}</span>
+        </button>
 
         <button
           type="button"

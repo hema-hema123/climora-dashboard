@@ -114,6 +114,9 @@ export default function LandingPage() {
             <span className="block">the new <span className="text-[#010103] font-extrabold">blueprint</span></span>
             <span className="block text-gray-900">for a climate resilient city.</span>
           </h1>
+          <p className="mt-3 text-base sm:text-xl font-semibold text-[#1f2b26]/90 tracking-tight">
+            Climate Intelligence for Cooler, Healthier Cities
+          </p>
 
           {/* Platform Access Gate - Government vs Citizen vs Researcher */}
           <div className="mt-6 sm:mt-8 max-w-5xl">
@@ -409,7 +412,7 @@ export default function LandingPage() {
         <div className="px-4 sm:px-8 lg:px-[57px] max-w-[1101px] mx-auto flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 pt-1">
           <div className="font-alliance text-xs sm:text-sm leading-relaxed text-black">
             <p className="font-bold">Climora GIS Heat Intelligence · Indian Metropolitan Coverage →</p>
-            <p className="text-gray-600">Active monitoring across Delhi, Mumbai, Bengaluru, Hyderabad, Chennai, Kolkata, and 50+ Smart Cities.</p>
+            <p className="text-gray-600">Active monitoring across Delhi, Mumbai, Bengaluru, Hyderabad, Chennai, Kolkata, and 100+ Indian cities.</p>
           </div>
           <Link
             href="/dashboard"
@@ -417,6 +420,33 @@ export default function LandingPage() {
           >
             Open Interactive Live Map →
           </Link>
+        </div>
+      </section>
+
+      {/* System Architecture Section (Matches Fig. 4.1 of Report) */}
+      <section className="relative py-8 sm:py-10 border-t border-gray-300/80 bg-[#1f2b26]/5">
+        <div className="px-4 sm:px-8 lg:px-[57px] max-w-[1200px] mx-auto">
+          <div className="mb-4 sm:mb-6">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#1f2b26] bg-[#c0ffbd] px-2.5 py-0.5 rounded inline-block mb-2">
+              5-Tier Client-Side Architecture
+            </span>
+            <h2 className="font-alliance text-2xl sm:text-4xl lg:text-5xl text-[#1f2b26] tracking-tight">
+              system architecture
+            </h2>
+            <p className="text-xs sm:text-sm text-gray-700 mt-1 max-w-2xl">
+              Zero-backend edge computation uniting Next.js 16, React 19, Leaflet 2D, Mapbox GL 3D, Zustand, TanStack React Query, NASA POWER, NOAA, and OpenStreetMap.
+            </p>
+          </div>
+          <div className="rounded-2xl overflow-hidden border border-gray-800 bg-[#070d12] shadow-2xl">
+            <Image
+              src="/climora-architecture-diagram.svg"
+              alt="Climora 5-Tier Layered Climate Mapping Architecture Diagram"
+              width={1600}
+              height={950}
+              unoptimized
+              className="w-full h-auto block"
+            />
+          </div>
         </div>
       </section>
 

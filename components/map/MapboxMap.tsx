@@ -241,7 +241,7 @@ export function MapboxMap() {
           '#dc2626',
           'moderate',
           '#f97316',
-          '#facc15',
+          '#22c55e',
         ],
         'fill-opacity': 0.3,
       },
@@ -261,7 +261,7 @@ export function MapboxMap() {
           '#dc2626',
           'moderate',
           '#f97316',
-          '#facc15',
+          '#22c55e',
         ],
         'line-width': 2,
       },
@@ -375,7 +375,7 @@ export function MapboxMap() {
       <div className="flex h-full w-full items-center justify-center bg-gray-100 dark:bg-gray-800 p-4">
         <div className="text-center max-w-md space-y-3">
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-amber-100 dark:bg-amber-900/30">
-            <svg className="h-7 w-7 text-amber-600 dark:text-amber-400" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
+            <svg className="h-7 w-7 text-amber-600 dark:text-amber-400" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z" />
             </svg>
           </div>

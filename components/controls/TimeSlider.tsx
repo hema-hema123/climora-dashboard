@@ -94,14 +94,37 @@ export function TimeSlider() {
     }
   };
 
+  const handleDatePickerChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const value = event.target.value;
+    if (!value) return;
+    const parsed = new Date(`${value}T12:00:00`);
+    if (!Number.isNaN(parsed.getTime())) {
+      setSelectedDate(parsed);
+    }
+  };
+
+  const formattedInputDate =
+    selectedDate && !Number.isNaN(selectedDate.getTime())
+      ? format(selectedDate, 'yyyy-MM-dd')
+      : format(new Date(), 'yyyy-MM-dd');
+
   return (
     <div className="rounded-xl border border-gray-200 bg-white p-3 sm:p-4 shadow-sm dark:border-gray-800 dark:bg-gray-950">
-      <div className="mb-3 flex items-center justify-between">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <Calendar className="h-4 w-4 text-emerald-600" />
           <span className="text-xs sm:text-sm font-medium text-gray-900 dark:text-white">Time Period</span>
         </div>
-        <span className="text-xs sm:text-sm font-semibold text-emerald-600">{currentMonth}</span>
+        <div className="flex items-center gap-2">
+          <input
+            type="date"
+            aria-label="Select date for heat zone analysis"
+            value={formattedInputDate}
+            onChange={handleDatePickerChange}
+            className="rounded-md border border-gray-300 bg-white px-2 py-0.5 text-[11px] text-gray-800 focus:outline-none focus:ring-1 focus:ring-emerald-500 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200"
+          />
+          <span className="text-xs sm:text-sm font-semibold text-emerald-600">{currentMonth}</span>
+        </div>
       </div>
 
       <div className="mb-3">

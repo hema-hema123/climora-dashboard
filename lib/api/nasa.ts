@@ -53,13 +53,15 @@ export async function fetchNASATemperatureData(
     const t2mMin = data.properties.parameter.T2M_MIN || {};
 
     for (const [date, temp] of Object.entries(t2m)) {
-      if (temp !== -999) {
+      if (temp !== -999 && typeof temp === 'number' && !Number.isNaN(temp)) {
         // -999 indicates missing data
+        const maxVal = t2mMax[date];
+        const minVal = t2mMin[date];
         temperatures.push({
           date,
           temperature: temp,
-          maxTemperature: t2mMax[date] !== -999 ? t2mMax[date] : temp,
-          minTemperature: t2mMin[date] !== -999 ? t2mMin[date] : temp,
+          maxTemperature: maxVal !== undefined && maxVal !== -999 ? maxVal : temp,
+          minTemperature: minVal !== undefined && minVal !== -999 ? minVal : temp,
         });
       }
     }
@@ -111,18 +113,22 @@ export async function fetchNASAMonthlyData(
     ];
 
     for (const [yearMonth, temp] of Object.entries(t2m)) {
-      if (temp !== -999) {
+      if (temp !== -999 && typeof temp === 'number' && !Number.isNaN(temp)) {
         const monthIndex = parseInt(yearMonth.slice(4), 10) - 1;
+        // Skip NASA's month 13 (annual summary) and invalid indices
+        if (monthIndex < 0 || monthIndex > 11 || Number.isNaN(monthIndex)) continue;
+        const maxVal = t2mMax[yearMonth];
+        const minVal = t2mMin[yearMonth];
         monthly.push({
           month: monthNames[monthIndex],
           avgTemp: temp,
-          maxTemp: t2mMax[yearMonth] !== -999 ? t2mMax[yearMonth] : temp,
-          minTemp: t2mMin[yearMonth] !== -999 ? t2mMin[yearMonth] : temp,
+          maxTemp: maxVal !== undefined && maxVal !== -999 ? maxVal : temp,
+          minTemp: minVal !== undefined && minVal !== -999 ? minVal : temp,
         });
       }
     }
 
-    return monthly;
+    return monthly.sort((a, b) => monthNames.indexOf(a.month) - monthNames.indexOf(b.month));
   } catch (error) {
     console.error('Error fetching NASA monthly data:', error);
     throw error;

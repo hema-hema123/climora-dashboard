@@ -243,9 +243,9 @@ export default function ReportsPage() {
           <div className="pt-4 border-t border-gray-800/80 space-y-2 text-xs text-gray-300 print:text-black">
             <h4 className="font-bold text-white print:text-black">Statutory Recommendations & Mitigation Rollout:</h4>
             <ol className="list-decimal list-inside space-y-1 text-gray-400 print:text-gray-700">
-              <li>Deploy high-priority tree canopy planting along Dwarka sector roads and Okhla arterial corridors to restore minimum 25% vegetative density.</li>
-              <li>Mandate high-albedo cool roof coatings (solar reflectance index &gt; 78) across all municipal buildings, hospitals, and primary schools.</li>
-              <li>Establish dedicated 24x7 misted cooling transit hubs at Connaught Place, Lajpat Nagar, and major interchange metro stations during summer heatwaves.</li>
+              <li>Deploy high-priority tree canopy planting along {zones[0]?.name || 'central'} and {zones[1]?.name || 'industrial'} arterial corridors in {selectedCity.name} to restore minimum 25% vegetative density.</li>
+              <li>Mandate high-albedo cool roof coatings (solar reflectance index &gt; 78) across municipal buildings, hospitals, and primary schools in high-severity wards.</li>
+              <li>Establish dedicated 24x7 misted cooling transit hubs near {zones[2]?.name || 'major transit'} and interchange stations during summer heatwaves.</li>
             </ol>
           </div>
         </div>

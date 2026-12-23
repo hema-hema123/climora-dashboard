@@ -1,5 +1,5 @@
 {
-  "name": "verdant",
+  "name": "climora",
   "version": "1.0.0",
   "private": true,
   "scripts": {
@@ -10,7 +10,8 @@
     "format": "biome format --write .",
     "format:check": "biome format .",
     "check": "echo OK",
-    "check:fix": "biome check --write ."
+    "check:fix": "biome check --write .",
+    "test": "bun test"
   },
   "dependencies": {
     "@radix-ui/react-dialog": "^1.1.15",

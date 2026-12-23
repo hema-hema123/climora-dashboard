@@ -12,8 +12,11 @@ import {
   TreeDeciduous,
   X,
 } from 'lucide-react';
+import { useMemo } from 'react';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { useHeatIslandComparison } from '@/hooks/useClimateData';
+import { generateCityStats, generateSensorLocations } from '@/lib/data';
 import { useDashboardStore } from '@/lib/store';
 import { cn } from '@/lib/utils';
 import type { LayerType } from '@/types';
@@ -69,6 +72,7 @@ const layers: {
 
 export function Sidebar() {
   const {
+    selectedCity,
     sidebarOpen,
     desktopSidebarOpen,
     setSidebarOpen,
@@ -77,6 +81,10 @@ export function Sidebar() {
     enable3D,
     setEnable3D,
   } = useDashboardStore();
+  const { data: heatIslandData } = useHeatIslandComparison(selectedCity);
+  const cityStats = useMemo(() => generateCityStats(selectedCity), [selectedCity]);
+  const sensorCount = useMemo(() => generateSensorLocations(selectedCity).length, [selectedCity]);
+  const uhiValue = heatIslandData?.heatIslandIntensity ?? cityStats.heatIslandIntensity;
 
   return (
     <>
@@ -209,20 +217,20 @@ export function Sidebar() {
             </h3>
             <div className="space-y-2 rounded-lg bg-gray-50 p-3 dark:bg-gray-900">
               <div className="flex items-center gap-2 text-xs">
-                <div className="h-3 w-6 rounded bg-gradient-to-r from-green-500 to-yellow-400" />
-                <span className="text-gray-600 dark:text-gray-400">Cool (25-30°C)</span>
+                <div className="h-3 w-6 rounded bg-[#22c55e]" />
+                <span className="text-gray-600 dark:text-gray-400">Low (&lt;36°C)</span>
               </div>
               <div className="flex items-center gap-2 text-xs">
-                <div className="h-3 w-6 rounded bg-gradient-to-r from-yellow-400 to-orange-500" />
-                <span className="text-gray-600 dark:text-gray-400">Moderate (30-35°C)</span>
+                <div className="h-3 w-6 rounded bg-[#f97316]" />
+                <span className="text-gray-600 dark:text-gray-400">Moderate (36–40°C)</span>
               </div>
               <div className="flex items-center gap-2 text-xs">
-                <div className="h-3 w-6 rounded bg-gradient-to-r from-orange-500 to-red-600" />
-                <span className="text-gray-600 dark:text-gray-400">High (35-40°C)</span>
+                <div className="h-3 w-6 rounded bg-[#dc2626]" />
+                <span className="text-gray-600 dark:text-gray-400">High (40–44°C)</span>
               </div>
               <div className="flex items-center gap-2 text-xs">
-                <div className="h-3 w-6 rounded bg-gradient-to-r from-red-600 to-red-900" />
-                <span className="text-gray-600 dark:text-gray-400">Extreme (&gt;40°C)</span>
+                <div className="h-3 w-6 rounded bg-[#7f1d1d]" />
+                <span className="text-gray-600 dark:text-gray-400">Extreme (≥44°C)</span>
               </div>
             </div>
           </div>
@@ -236,19 +244,27 @@ export function Sidebar() {
             <div className="grid grid-cols-2 gap-2">
               <div className="rounded-lg bg-red-50 p-3 dark:bg-red-950">
                 <p className="text-xs text-red-600 dark:text-red-400">Hotspots</p>
-                <p className="text-lg font-bold text-red-700 dark:text-red-300">12</p>
+                <p className="text-lg font-bold text-red-700 dark:text-red-300">
+                  {cityStats.hotspotCount}
+                </p>
               </div>
               <div className="rounded-lg bg-emerald-50 p-3 dark:bg-emerald-950">
                 <p className="text-xs text-emerald-600 dark:text-emerald-400">Green Cover</p>
-                <p className="text-lg font-bold text-emerald-700 dark:text-emerald-300">23%</p>
+                <p className="text-lg font-bold text-emerald-700 dark:text-emerald-300">
+                  {cityStats.greenCoverage}%
+                </p>
               </div>
               <div className="rounded-lg bg-orange-50 p-3 dark:bg-orange-950">
                 <p className="text-xs text-orange-600 dark:text-orange-400">UHI Effect</p>
-                <p className="text-lg font-bold text-orange-700 dark:text-orange-300">+4.2°C</p>
+                <p className="text-lg font-bold text-orange-700 dark:text-orange-300">
+                  {uhiValue >= 0 ? `+${uhiValue.toFixed(1)}` : uhiValue.toFixed(1)}°C
+                </p>
               </div>
               <div className="rounded-lg bg-blue-50 p-3 dark:bg-blue-950">
                 <p className="text-xs text-blue-600 dark:text-blue-400">Sensors</p>
-                <p className="text-lg font-bold text-blue-700 dark:text-blue-300">48</p>
+                <p className="text-lg font-bold text-blue-700 dark:text-blue-300">
+                  {sensorCount}
+                </p>
               </div>
             </div>
           </div>

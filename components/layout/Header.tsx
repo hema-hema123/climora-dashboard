@@ -18,6 +18,7 @@ import {
   Menu,
   PanelLeftClose,
   PanelLeftOpen,
+  Printer,
   Search,
   Shield,
   ShieldCheck,
@@ -449,6 +450,16 @@ export function Header() {
               <DropdownMenuItem onClick={() => handleExport('png')} className="cursor-pointer">
                 <FileImage className="mr-2 h-4 w-4 text-purple-400" />
                 <span>Map Image (PNG)</span>
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => {
+                  showToast('Preparing printable PDF report...', 'info');
+                  if (typeof window !== 'undefined') window.print();
+                }}
+                className="cursor-pointer"
+              >
+                <Printer className="mr-2 h-4 w-4 text-amber-400" />
+                <span>Print / Save PDF</span>
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>

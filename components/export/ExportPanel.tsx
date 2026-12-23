@@ -1,6 +1,6 @@
 'use client';
 
-import { Check, Download, FileImage, FileSpreadsheet, FileText } from 'lucide-react';
+import { Check, Download, FileImage, FileSpreadsheet, FileText, Printer } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -8,7 +8,7 @@ import { generateCityStats, generateHeatZones, generateRecommendations } from '@
 import { captureMapSnapshot } from '@/lib/snapshot';
 import { useDashboardStore } from '@/lib/store';
 
-type ExportFormat = 'png' | 'csv' | 'json';
+type ExportFormat = 'png' | 'csv' | 'json' | 'pdf';
 
 export function ExportPanel() {
   const { selectedCity, selectedDate, showToast } = useDashboardStore();
@@ -20,7 +20,7 @@ export function ExportPanel() {
     showToast(`Generating ${format.toUpperCase()} export...`, 'info');
 
     // Simulate export delay
-    await new Promise((resolve) => setTimeout(resolve, 1000));
+    await new Promise((resolve) => setTimeout(resolve, 600));
 
     const stats = generateCityStats(selectedCity);
     const zones = generateHeatZones(selectedCity, selectedDate);
@@ -52,7 +52,7 @@ export function ExportPanel() {
       ].join('\n');
 
       const blob = new Blob([csvContent], { type: 'text/csv' });
-      downloadBlob(blob, `verdant-${selectedCity.id}-report.csv`);
+      downloadBlob(blob, `climora-${selectedCity.id}-report.csv`);
     } else if (format === 'json') {
       const report = {
         city: selectedCity,
@@ -63,7 +63,7 @@ export function ExportPanel() {
       };
 
       const blob = new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' });
-      downloadBlob(blob, `verdant-${selectedCity.id}-data.json`);
+      downloadBlob(blob, `climora-${selectedCity.id}-data.json`);
     } else if (format === 'png') {
       const success = await captureMapSnapshot(selectedCity.id);
       setExporting(null);
@@ -72,11 +72,20 @@ export function ExportPanel() {
         setTimeout(() => setExported(null), 2000);
       }
       return;
+    } else if (format === 'pdf') {
+      if (typeof window !== 'undefined') {
+        window.print();
+      }
     }
 
     setExporting(null);
     setExported(format);
-    showToast(`📥 Downloaded ${format.toUpperCase()} dataset for ${selectedCity.name}`, 'success');
+    showToast(
+      format === 'pdf'
+        ? `🖨️ Opened print-ready PDF dialog for ${selectedCity.name}`
+        : `📥 Downloaded ${format.toUpperCase()} dataset for ${selectedCity.name}`,
+      'success',
+    );
     setTimeout(() => setExported(null), 2000);
   };
 
@@ -96,19 +105,25 @@ export function ExportPanel() {
       format: 'csv' as ExportFormat,
       icon: <FileSpreadsheet className="h-5 w-5" />,
       title: 'CSV Report',
-      description: 'Heat zones & statistics',
+      description: 'Zones & stats',
     },
     {
       format: 'json' as ExportFormat,
       icon: <FileText className="h-5 w-5" />,
       title: 'JSON Data',
-      description: 'Full data export',
+      description: 'Full schema',
     },
     {
       format: 'png' as ExportFormat,
       icon: <FileImage className="h-5 w-5" />,
-      title: 'Map Image',
-      description: 'Current view snapshot',
+      title: 'Map PNG',
+      description: 'View snapshot',
+    },
+    {
+      format: 'pdf' as ExportFormat,
+      icon: <Printer className="h-5 w-5" />,
+      title: 'PDF Report',
+      description: 'Print dossier',
     },
   ];
 
@@ -121,7 +136,7 @@ export function ExportPanel() {
         </CardTitle>
       </CardHeader>
       <CardContent className="p-3">
-        <div className="grid grid-cols-3 gap-1.5 w-full">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 w-full">
           {exportOptions.map((option) => (
             <Button
               key={option.format}

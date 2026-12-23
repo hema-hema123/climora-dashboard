@@ -9,13 +9,13 @@ import {
   TreeDeciduous,
   TreePine,
 } from 'lucide-react';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { generateRecommendations } from '@/lib/data';
 import { useDashboardStore } from '@/lib/store';
-import { formatArea, formatTemperatureDifference } from '@/lib/utils';
+import { formatArea, formatCurrency, formatTemperatureDifference } from '@/lib/utils';
 import type { GreenInfrastructureRecommendation } from '@/types';
 
 const typeIcons: Record<string, React.ReactNode> = {
@@ -48,9 +48,18 @@ export function RecommendationsPanel() {
     showToast,
   } = useDashboardStore();
 
+  const [priorityFilter, setPriorityFilter] = useState<
+    'all' | 'critical' | 'high' | 'medium' | 'low'
+  >('all');
+
   const recommendations = useMemo(() => {
     return generateRecommendations(selectedCity, selectedDate);
   }, [selectedCity, selectedDate]);
+
+  const filteredRecommendations = useMemo(() => {
+    if (priorityFilter === 'all') return recommendations;
+    return recommendations.filter((r) => r.priority === priorityFilter);
+  }, [recommendations, priorityFilter]);
 
   const totalCooling = useMemo(() => {
     return (
@@ -159,22 +168,50 @@ export function RecommendationsPanel() {
           )}
         </div>
 
+        {/* Priority Filter Pills (BB-22) */}
+        <fieldset className="mb-2 flex flex-wrap items-center gap-1 shrink-0 border-0 p-0 m-0" aria-label="Filter recommendations by priority">
+          {(['all', 'critical', 'high', 'medium', 'low'] as const).map((level) => (
+            <button
+              key={level}
+              type="button"
+              onClick={() => setPriorityFilter(level)}
+              className={`px-2 py-0.5 rounded-full text-[10px] font-semibold capitalize border transition-all cursor-pointer ${
+                priorityFilter === level
+                  ? level === 'critical'
+                    ? 'bg-red-600 text-white border-red-400'
+                    : level === 'high'
+                      ? 'bg-orange-600 text-white border-orange-400'
+                      : 'bg-emerald-600 text-white border-emerald-400'
+                  : 'bg-gray-900 text-gray-400 border-gray-800 hover:text-white'
+              }`}
+            >
+              {level === 'all' ? `All (${recommendations.length})` : level}
+            </button>
+          ))}
+        </fieldset>
+
         {/* Recommendations List */}
         <div className="space-y-2 max-h-[380px] overflow-y-auto pr-1 w-full">
-          {recommendations.map((rec) => (
-            <RecommendationCard
-              key={rec.id}
-              recommendation={rec}
-              isSelected={selectedRecommendation?.id === rec.id}
-              onSelect={() => {
-                if (selectedRecommendation?.id === rec.id) {
-                  setSelectedRecommendation(null);
-                } else {
-                  setSelectedRecommendation(rec);
-                }
-              }}
-            />
-          ))}
+          {filteredRecommendations.length > 0 ? (
+            filteredRecommendations.map((rec) => (
+              <RecommendationCard
+                key={rec.id}
+                recommendation={rec}
+                isSelected={selectedRecommendation?.id === rec.id}
+                onSelect={() => {
+                  if (selectedRecommendation?.id === rec.id) {
+                    setSelectedRecommendation(null);
+                  } else {
+                    setSelectedRecommendation(rec);
+                  }
+                }}
+              />
+            ))
+          ) : (
+            <p className="text-center text-xs text-gray-400 py-6">
+              No {priorityFilter} priority recommendations for {selectedCity.name}.
+            </p>
+          )}
         </div>
       </CardContent>
     </Card>
@@ -243,6 +280,14 @@ function RecommendationCard({ recommendation, isSelected }: RecommendationCardPr
                     {formatTemperatureDifference(-recommendation.estimatedCoolingEffect)}
                   </span>
                   <span className="text-gray-400">•</span>
+                  <span className="text-amber-600 dark:text-amber-400 font-medium">
+                    {formatCurrency(recommendation.estimatedCost)}
+                  </span>
+                  <span className="text-gray-400">•</span>
+                  <span className="text-sky-600 dark:text-sky-400 font-medium">
+                    Score {recommendation.benefitScore}/100
+                  </span>
+                  <span className="text-gray-400">•</span>
                   <span className="text-gray-600 dark:text-gray-400">
                     {formatArea(recommendation.area)}
                   </span>
@@ -300,6 +345,18 @@ function RecommendationCard({ recommendation, isSelected }: RecommendationCardPr
                 <Ruler className="h-3.5 w-3.5 text-gray-400" />
                 <span className="text-gray-300">
                   <strong className="text-gray-200">Area:</strong> {formatArea(recommendation.area)}
+                </span>
+              </div>
+              <div className="text-xs">
+                <span className="text-gray-300">
+                  <strong className="text-gray-200">Estimated Cost:</strong>{' '}
+                  {formatCurrency(recommendation.estimatedCost)}
+                </span>
+              </div>
+              <div className="text-xs">
+                <span className="text-gray-300">
+                  <strong className="text-gray-200">Benefit Score:</strong>{' '}
+                  {recommendation.benefitScore} / 100
                 </span>
               </div>
               <div className="text-xs">

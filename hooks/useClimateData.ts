@@ -7,6 +7,7 @@ import {
   fetchNASATemperatureData,
   formatNASADate,
 } from '@/lib/api/nasa';
+import { calculateUHIIntensity } from '@/lib/data';
 import type { City, HeatDataPoint } from '@/types';
 
 /**
@@ -81,10 +82,19 @@ export function useHeatIslandComparison(city: City) {
         ),
       ]);
 
-      // Calculate averages
-      const urbanAvg = urbanData.reduce((sum, d) => sum + d.temperature, 0) / urbanData.length || 0;
-      const ruralAvg = ruralData.reduce((sum, d) => sum + d.temperature, 0) / ruralData.length || 0;
-      const heatIslandIntensity = urbanAvg - ruralAvg;
+      // Calculate averages with division-by-zero guards
+      const urbanAvg =
+        urbanData.length > 0
+          ? urbanData.reduce((sum, d) => sum + d.temperature, 0) / urbanData.length
+          : 0;
+      const ruralAvg =
+        ruralData.length > 0
+          ? ruralData.reduce((sum, d) => sum + d.temperature, 0) / ruralData.length
+          : 0;
+      const heatIslandIntensity = calculateUHIIntensity(
+        urbanData.map((d) => d.temperature),
+        ruralData.map((d) => d.temperature),
+      );
 
       // Create comparison timeline
       const comparison = urbanData.map((urban) => {

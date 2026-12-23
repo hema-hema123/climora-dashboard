@@ -40,7 +40,7 @@ export async function getWeatherGridPoint(lat: number, lon: number): Promise<Wea
   try {
     const response = await fetch(url, {
       headers: {
-        'User-Agent': 'Verdant Climate Dashboard (contact@example.com)',
+        'User-Agent': 'Climora Climate Dashboard (contact@climora.in)',
         Accept: 'application/geo+json',
       },
     });
@@ -72,7 +72,7 @@ export async function getWeatherForecast(forecastUrl: string): Promise<NOAAForec
   try {
     const response = await fetch(forecastUrl, {
       headers: {
-        'User-Agent': 'Verdant Climate Dashboard (contact@example.com)',
+        'User-Agent': 'Climora Climate Dashboard (contact@climora.in)',
         Accept: 'application/geo+json',
       },
     });

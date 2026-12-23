@@ -11,7 +11,7 @@ import type {
 } from '@/types';
 
 // Seeded random number generator for deterministic values
-function seededRandom(seed: string): () => number {
+export function seededRandom(seed: string): () => number {
   let hash = 0;
   for (let i = 0; i < seed.length; i++) {
     const char = seed.charCodeAt(i);
@@ -651,41 +651,71 @@ function getHeatZoneNames(city: City): string[] {
   );
 }
 
-// Generate mock heat zones for a city
+// Equation 4.2: Heat Zone Severity Classification (IMD / NDMA aligned)
+export function classifyHeatSeverity(temp: number): 'low' | 'moderate' | 'high' | 'extreme' {
+  if (temp >= 44) return 'extreme';
+  if (temp >= 40) return 'high';
+  if (temp >= 36) return 'moderate';
+  return 'low';
+}
+
+// Equation 4.3: Composite Vulnerability Score V ∈ [0, 100]
+export function calculateVulnerabilityScore(maxTemp: number, ndvi: number, albedo: number): number {
+  const clampedNdvi = Math.max(0, Math.min(1, ndvi));
+  const clampedAlbedo = Math.max(0, Math.min(1, albedo));
+  const normalizedTemp = (maxTemp - 32) / (48 - 32);
+  const raw = 100 * (0.5 * normalizedTemp + 0.3 * (1 - clampedNdvi) + 0.2 * (1 - clampedAlbedo));
+  return Math.max(0, Math.min(100, Math.round(raw * 10) / 10));
+}
+
+// Equation 4.1: Urban Heat Island Intensity with null/empty array guards
+export function calculateUHIIntensity(
+  urbanTemps: number[] | null | undefined,
+  ruralTemps: number[] | null | undefined,
+): number {
+  if (!Array.isArray(urbanTemps) || !Array.isArray(ruralTemps)) return 0;
+  const validUrban = urbanTemps.filter((t) => typeof t === 'number' && !Number.isNaN(t) && t !== -999);
+  const validRural = ruralTemps.filter((t) => typeof t === 'number' && !Number.isNaN(t) && t !== -999);
+  if (validUrban.length === 0 || validRural.length === 0) return 0;
+  const urbanAvg = validUrban.reduce((sum, t) => sum + t, 0) / validUrban.length;
+  const ruralAvg = validRural.reduce((sum, t) => sum + t, 0) / validRural.length;
+  return Math.round((urbanAvg - ruralAvg) * 10) / 10;
+}
+
+// Generate deterministic heat zones for a city (Algorithm 4)
 export function generateHeatZones(city: City, date: Date = new Date()): HeatZone[] {
   const random = seededRandom(city.id);
   const zones: HeatZone[] = [];
 
   // Vary base temperature based on month (summer months are hotter)
   const month = date.getMonth(); // 0-11 (Jan-Dec)
-  const seasonalVariation = month >= 5 && month <= 8 ? 5 : month >= 3 && month <= 9 ? 2 : -2; // Summer: +5°C, Spring/Fall: +2°C, Winter: -2°C
+  const seasonalVariation = month >= 5 && month <= 8 ? 5 : month >= 3 && month <= 9 ? 2 : -2; // Summer (Jun-Sep): +5°C, Shoulder (Apr/May/Oct): +2°C, Winter: -2°C
   const baseTemp = 36 + random() * 10 + seasonalVariation;
 
   const zoneNames = getHeatZoneNames(city);
-
-  const severities: Array<'low' | 'moderate' | 'high' | 'extreme'> = [
-    'low',
-    'moderate',
-    'high',
-    'extreme',
-  ];
 
   for (let i = 0; i < 6; i++) {
     const offset = 0.02 + random() * 0.03;
     const lat = city.coordinates[0] + (random() - 0.5) * offset * 2;
     const lng = city.coordinates[1] + (random() - 0.5) * offset * 2;
     // Add some variation per zone, but keep seasonal base
-    const temp = baseTemp + random() * 10 - 2;
+    const temp = Math.round((baseTemp + random() * 10 - 2) * 10) / 10;
+    const maxTemp = Math.round((temp + 2 + random() * 3) * 10) / 10;
+    const area = 0.5 + random() * 2;
+    const coords = generatePolygon(lat, lng, 0.01 + random() * 0.01, random);
+    // Deterministic canopy density (NDVI) & surface albedo for Equation 4.3
+    const zoneNdvi = Math.max(0.05, Math.min(0.85, 0.55 - (temp - 34) * 0.03 + (random() - 0.5) * 0.15));
+    const zoneAlbedo = Math.max(0.08, Math.min(0.45, 0.28 - (temp - 34) * 0.01 + (random() - 0.5) * 0.08));
 
     zones.push({
       id: `zone-${city.id}-${i}`,
       name: zoneNames[i % zoneNames.length],
-      severity: severities[Math.min(3, Math.floor((temp - 28) / 4))],
+      severity: classifyHeatSeverity(temp),
       avgTemperature: temp,
-      maxTemperature: temp + 2 + random() * 3,
-      area: 0.5 + random() * 2,
-      coordinates: generatePolygon(lat, lng, 0.01 + random() * 0.01, random),
-      vulnerabilityScore: 30 + random() * 60,
+      maxTemperature: maxTemp,
+      area,
+      coordinates: coords,
+      vulnerabilityScore: calculateVulnerabilityScore(maxTemp, zoneNdvi, zoneAlbedo),
     });
   }
 
