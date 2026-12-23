@@ -101,27 +101,27 @@ export function Sidebar() {
       <aside
         id="dashboard-sidebar"
         className={cn(
-          'fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-gray-200 bg-white transition-transform duration-300 dark:border-gray-800 dark:bg-gray-950 lg:static lg:translate-x-0',
+          'fixed inset-y-0 left-0 z-50 flex w-60 flex-col border-r border-white/[0.08] bg-[#0b1016] transition-transform duration-300 lg:static lg:translate-x-0',
           sidebarOpen ? 'translate-x-0' : '-translate-x-full',
           !desktopSidebarOpen && 'lg:hidden',
         )}
       >
-        <div className="flex h-16 items-center justify-between border-b border-gray-200 px-4 dark:border-gray-800 lg:hidden">
-          <span className="font-semibold">Layers & Controls</span>
+        <div className="flex h-16 items-center justify-between border-b border-white/[0.08] px-4 lg:hidden">
+          <span className="text-sm font-semibold text-white">Layers & Controls</span>
           <Button variant="ghost" size="icon" onClick={() => setSidebarOpen(false)}>
             <X className="h-4 w-4" />
           </Button>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-4">
+        <div className="flex-1 overflow-y-auto p-3.5 space-y-5">
           {/* Map Layers Section */}
-          <div className="mb-6">
-            <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-gray-900 dark:text-white">
-              <Map className="h-4 w-4" />
+          <div>
+            <h3 className="mb-2.5 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-gray-400">
+              <Map className="h-3.5 w-3.5 text-emerald-400" />
               Map Layers
             </h3>
             <TooltipProvider delayDuration={200}>
-              <div className="space-y-2">
+              <div className="space-y-1">
                 {layers.map((layer) => (
                   <Tooltip key={layer.id}>
                     <TooltipTrigger asChild>
@@ -129,31 +129,31 @@ export function Sidebar() {
                         type="button"
                         onClick={() => toggleLayer(layer.id)}
                         className={cn(
-                          'flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors font-alliance',
+                          'flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium transition-colors font-alliance cursor-pointer border',
                           activeLayers.includes(layer.id)
-                            ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300'
-                            : 'text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800',
+                            ? 'bg-emerald-500/12 text-emerald-300 border-emerald-500/25'
+                            : 'text-gray-400 border-transparent hover:bg-white/[0.05] hover:text-gray-200',
                         )}
                       >
                         <span className={cn(layer.color)}>{layer.icon}</span>
                         <span>{layer.name}</span>
                         <div
                           className={cn(
-                            'ml-auto h-2 w-2 rounded-full',
+                            'ml-auto h-1.5 w-1.5 rounded-full',
                             activeLayers.includes(layer.id)
-                              ? 'bg-emerald-500'
-                              : 'bg-gray-300 dark:bg-gray-600',
+                              ? 'bg-emerald-400'
+                              : 'bg-gray-600',
                           )}
                         />
                       </button>
                     </TooltipTrigger>
                     <TooltipContent
                       side="right"
-                      className="max-w-xs p-4 text-sm !bg-gray-900 !border-gray-800 !text-gray-100 shadow-xl backdrop-blur-sm font-alliance"
+                      className="max-w-xs p-3 text-xs !bg-[#0f161d] !border-white/[0.12] !text-gray-200 shadow-xl font-alliance"
                     >
-                      <div className="space-y-2">
-                        <h4 className="font-semibold mb-1.5 text-gray-50">{layer.name}</h4>
-                        <p className="text-xs text-gray-300 leading-relaxed">{layer.description}</p>
+                      <div className="space-y-1">
+                        <h4 className="font-semibold text-white">{layer.name}</h4>
+                        <p className="text-[11px] text-gray-400 leading-relaxed">{layer.description}</p>
                       </div>
                     </TooltipContent>
                   </Tooltip>
@@ -163,9 +163,9 @@ export function Sidebar() {
           </div>
 
           {/* 3D Visualization Section */}
-          <div className="mb-6 border-t border-gray-200 pt-6 dark:border-gray-800">
-            <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-gray-900 dark:text-white">
-              <Box className="h-4 w-4" />
+          <div className="border-t border-white/[0.07] pt-4">
+            <h3 className="mb-2.5 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-gray-400">
+              <Box className="h-3.5 w-3.5 text-purple-400" />
               3D Visualization
             </h3>
             <TooltipProvider delayDuration={200}>
@@ -175,33 +175,32 @@ export function Sidebar() {
                     type="button"
                     onClick={() => setEnable3D(!enable3D)}
                     className={cn(
-                      'flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors font-alliance',
+                      'flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium transition-colors font-alliance cursor-pointer border',
                       enable3D
-                        ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300'
-                        : 'text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800',
+                        ? 'bg-purple-500/15 text-purple-200 border-purple-500/30'
+                        : 'text-gray-400 border-transparent hover:bg-white/[0.05] hover:text-gray-200',
                     )}
                   >
-                    <span className="text-purple-500">
+                    <span className="text-purple-400">
                       <Box className="h-4 w-4" />
                     </span>
                     <span>3D Map View</span>
                     <div
                       className={cn(
-                        'ml-auto h-2 w-2 rounded-full',
-                        enable3D ? 'bg-emerald-500' : 'bg-gray-300 dark:bg-gray-600',
+                        'ml-auto h-1.5 w-1.5 rounded-full',
+                        enable3D ? 'bg-purple-400' : 'bg-gray-600',
                       )}
                     />
                   </button>
                 </TooltipTrigger>
                 <TooltipContent
                   side="right"
-                  className="max-w-xs p-4 text-sm !bg-gray-900 !border-gray-800 !text-gray-100 shadow-xl backdrop-blur-sm font-alliance"
+                  className="max-w-xs p-3 text-xs !bg-[#0f161d] !border-white/[0.12] !text-gray-200 shadow-xl font-alliance"
                 >
-                  <div className="space-y-2">
-                    <h4 className="font-semibold mb-1.5 text-gray-50">3D Visualization</h4>
-                    <p className="text-xs text-gray-300 leading-relaxed">
-                      Toggle 3D map view powered by Mapbox. Provides enhanced terrain visualization
-                      and building heights for better spatial understanding.
+                  <div className="space-y-1">
+                    <h4 className="font-semibold text-white">3D Visualization</h4>
+                    <p className="text-[11px] text-gray-400 leading-relaxed">
+                      Switch to Mapbox GL WebGL 3D building extrusions with pitch and bearing controls.
                     </p>
                   </div>
                 </TooltipContent>
@@ -210,59 +209,59 @@ export function Sidebar() {
           </div>
 
           {/* Heat Legend */}
-          <div className="mb-6">
-            <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-gray-900 dark:text-white">
-              <ThermometerSun className="h-4 w-4" />
-              Temperature Legend
+          <div className="border-t border-white/[0.07] pt-4">
+            <h3 className="mb-2.5 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-gray-400">
+              <ThermometerSun className="h-3.5 w-3.5 text-orange-400" />
+              Severity Legend
             </h3>
-            <div className="space-y-2 rounded-lg bg-gray-50 p-3 dark:bg-gray-900">
-              <div className="flex items-center gap-2 text-xs">
-                <div className="h-3 w-6 rounded bg-[#22c55e]" />
-                <span className="text-gray-600 dark:text-gray-400">Low (&lt;36°C)</span>
+            <div className="space-y-2 rounded-lg bg-[#0f161d] border border-white/[0.06] p-2.5">
+              <div className="flex items-center gap-2.5 text-xs">
+                <div className="h-2.5 w-5 rounded-sm bg-[#22c55e] shrink-0" />
+                <span className="text-gray-300">Low (&lt;36°C)</span>
               </div>
-              <div className="flex items-center gap-2 text-xs">
-                <div className="h-3 w-6 rounded bg-[#f97316]" />
-                <span className="text-gray-600 dark:text-gray-400">Moderate (36–40°C)</span>
+              <div className="flex items-center gap-2.5 text-xs">
+                <div className="h-2.5 w-5 rounded-sm bg-[#f97316] shrink-0" />
+                <span className="text-gray-300">Moderate (36–40°C)</span>
               </div>
-              <div className="flex items-center gap-2 text-xs">
-                <div className="h-3 w-6 rounded bg-[#dc2626]" />
-                <span className="text-gray-600 dark:text-gray-400">High (40–44°C)</span>
+              <div className="flex items-center gap-2.5 text-xs">
+                <div className="h-2.5 w-5 rounded-sm bg-[#dc2626] shrink-0" />
+                <span className="text-gray-300">High (40–44°C)</span>
               </div>
-              <div className="flex items-center gap-2 text-xs">
-                <div className="h-3 w-6 rounded bg-[#7f1d1d]" />
-                <span className="text-gray-600 dark:text-gray-400">Extreme (≥44°C)</span>
+              <div className="flex items-center gap-2.5 text-xs">
+                <div className="h-2.5 w-5 rounded-sm bg-[#7f1d1d] shrink-0" />
+                <span className="text-gray-300">Extreme (≥44°C)</span>
               </div>
             </div>
           </div>
 
           {/* Quick Stats */}
-          <div className="mb-6">
-            <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-gray-900 dark:text-white">
-              <BarChart3 className="h-4 w-4" />
-              Quick Stats
+          <div className="border-t border-white/[0.07] pt-4">
+            <h3 className="mb-2.5 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-gray-400">
+              <BarChart3 className="h-3.5 w-3.5 text-emerald-400" />
+              City Snapshot
             </h3>
             <div className="grid grid-cols-2 gap-2">
-              <div className="rounded-lg bg-red-50 p-3 dark:bg-red-950">
-                <p className="text-xs text-red-600 dark:text-red-400">Hotspots</p>
-                <p className="text-lg font-bold text-red-700 dark:text-red-300">
+              <div className="rounded-lg bg-[#0f161d] border border-white/[0.06] p-2.5">
+                <p className="text-[10px] text-gray-400">Hotspots</p>
+                <p className="text-base font-bold tabular-nums text-red-400 mt-0.5">
                   {cityStats.hotspotCount}
                 </p>
               </div>
-              <div className="rounded-lg bg-emerald-50 p-3 dark:bg-emerald-950">
-                <p className="text-xs text-emerald-600 dark:text-emerald-400">Green Cover</p>
-                <p className="text-lg font-bold text-emerald-700 dark:text-emerald-300">
+              <div className="rounded-lg bg-[#0f161d] border border-white/[0.06] p-2.5">
+                <p className="text-[10px] text-gray-400">Green Cover</p>
+                <p className="text-base font-bold tabular-nums text-emerald-400 mt-0.5">
                   {cityStats.greenCoverage}%
                 </p>
               </div>
-              <div className="rounded-lg bg-orange-50 p-3 dark:bg-orange-950">
-                <p className="text-xs text-orange-600 dark:text-orange-400">UHI Effect</p>
-                <p className="text-lg font-bold text-orange-700 dark:text-orange-300">
+              <div className="rounded-lg bg-[#0f161d] border border-white/[0.06] p-2.5">
+                <p className="text-[10px] text-gray-400">UHI Effect</p>
+                <p className="text-base font-bold tabular-nums text-orange-400 mt-0.5">
                   {uhiValue >= 0 ? `+${uhiValue.toFixed(1)}` : uhiValue.toFixed(1)}°C
                 </p>
               </div>
-              <div className="rounded-lg bg-blue-50 p-3 dark:bg-blue-950">
-                <p className="text-xs text-blue-600 dark:text-blue-400">Sensors</p>
-                <p className="text-lg font-bold text-blue-700 dark:text-blue-300">
+              <div className="rounded-lg bg-[#0f161d] border border-white/[0.06] p-2.5">
+                <p className="text-[10px] text-gray-400">Sensors</p>
+                <p className="text-base font-bold tabular-nums text-sky-400 mt-0.5">
                   {sensorCount}
                 </p>
               </div>
@@ -271,20 +270,23 @@ export function Sidebar() {
         </div>
 
         {/* Footer */}
-        <div className="border-t border-gray-200 p-4 dark:border-gray-800">
+        <div className="border-t border-white/[0.08] p-3">
           <TooltipProvider delayDuration={200}>
             <Tooltip>
               <TooltipTrigger asChild>
-                <Button variant="outline" className="w-full justify-start gap-2">
-                  <Settings className="h-4 w-4" />
+                <Button
+                  variant="ghost"
+                  className="w-full justify-start gap-2 h-8 text-xs text-gray-400 hover:text-white hover:bg-white/[0.05]"
+                >
+                  <Settings className="h-3.5 w-3.5" />
                   Settings
                 </Button>
               </TooltipTrigger>
               <TooltipContent
                 side="right"
-                className="max-w-xs p-3 text-sm !bg-gray-900 !border-gray-800 !text-gray-100 shadow-xl backdrop-blur-sm font-alliance"
+                className="max-w-xs p-3 text-xs !bg-[#0f161d] !border-white/[0.12] !text-gray-300 shadow-xl font-alliance"
               >
-                <p className="text-xs text-gray-300">Coming soon with light mode and dev log</p>
+                <p>Units: °C · Cache: 1h daily / 24h monthly</p>
               </TooltipContent>
             </Tooltip>
           </TooltipProvider>

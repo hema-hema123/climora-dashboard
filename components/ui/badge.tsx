@@ -15,10 +15,10 @@ const badgeVariants = cva(
         warning:
           'border-transparent bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-100',
         outline: 'border-gray-300 text-gray-700 dark:border-gray-700 dark:text-gray-300',
-        extreme: 'border-transparent bg-red-600 text-white',
-        high: 'border-transparent bg-orange-500 text-white',
-        moderate: 'border-transparent bg-yellow-500 text-gray-900',
-        low: 'border-transparent bg-green-500 text-white',
+        extreme: 'border-red-500/40 bg-red-950 text-red-200',
+        high: 'border-red-500/30 bg-red-600/90 text-white',
+        moderate: 'border-orange-400/30 bg-orange-500/90 text-white',
+        low: 'border-emerald-400/30 bg-emerald-600/90 text-white',
       },
     },
     defaultVariants: {

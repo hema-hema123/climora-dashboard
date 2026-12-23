@@ -176,49 +176,50 @@ export function StatsCards() {
 
   return (
     <TooltipProvider delayDuration={200}>
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2.5">
-        <p className="text-xs font-semibold text-gray-400 flex items-center gap-1.5">
-          <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
-          Live Telemetry · {selectedCity.name}, {selectedCity.province}
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+        <p className="text-xs font-medium text-gray-300 flex items-center gap-2">
+          <span className="h-2 w-2 rounded-full bg-emerald-400" />
+          <span className="font-semibold text-white">{selectedCity.name}</span>
+          <span className="text-gray-500">·</span>
+          <span className="text-gray-400">{selectedCity.province}</span>
         </p>
 
         {implementedRecs.length > 0 ? (
-          <div className="flex items-center gap-2 bg-emerald-950/70 border border-emerald-500/40 px-3 py-1 rounded-full text-xs text-emerald-300">
-            <span className="font-bold">{implementedRecs.length} Action Plan Sites Active:</span>
-            <span className="text-white font-extrabold bg-emerald-800 px-1.5 py-0.5 rounded text-[11px]">
-              -{(implementedRecs.reduce((s, r) => s + r.estimatedCoolingEffect, 0)).toFixed(1)}°C Relief
+          <div className="flex items-center gap-2 bg-emerald-500/10 border border-emerald-500/25 px-3 py-1 rounded-full text-[11px] text-emerald-300">
+            <span className="font-semibold">{implementedRecs.length} active</span>
+            <span className="text-gray-950 font-bold bg-emerald-400 px-1.5 py-0.5 rounded text-[10px] tabular-nums">
+              -{implementedRecs.reduce((s, r) => s + r.estimatedCoolingEffect, 0).toFixed(1)}°C
             </span>
           </div>
         ) : (
-          <div className="flex items-center gap-2 bg-gray-900/80 border border-gray-800 px-3 py-1 rounded-full text-xs text-gray-400">
-            <span>Action Mode: Baseline</span>
-            <span className="text-emerald-400 text-[11px] font-medium">⚡ Open Action Plans to simulate cooling</span>
-          </div>
+          <span className="text-[11px] text-gray-400">
+            Baseline view · Select interventions to simulate cooling
+          </span>
         )}
       </div>
-      <div className={userRole === 'citizen' ? 'grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3' : 'grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-3 xl:grid-cols-6'}>
+      <div className={userRole === 'citizen' ? 'grid grid-cols-1 sm:grid-cols-3 gap-2.5' : 'grid grid-cols-2 gap-2.5 md:grid-cols-3 xl:grid-cols-6'}>
         {cards.map((card) => (
-          <Card key={card.title} className="overflow-hidden">
-            <CardContent className="p-3 sm:p-4">
+          <Card key={card.title} className="overflow-hidden border-white/[0.07] bg-[#0f161d] hover:border-white/[0.14] transition-colors">
+            <CardContent className="p-3">
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0 flex-1">
-                  <p className="text-[10px] sm:text-xs font-medium text-gray-500 dark:text-gray-400 truncate">
+                  <p className="text-[11px] font-medium text-gray-400 truncate">
                     {card.title}
                   </p>
-                  <p className="mt-1 min-w-0 text-base sm:text-xl xl:text-2xl font-bold tabular-nums text-gray-900 whitespace-nowrap tracking-tight dark:text-white">
+                  <p className="mt-1 text-lg xl:text-xl font-bold tabular-nums text-white whitespace-nowrap tracking-tight">
                     {card.isLoading ? (
-                      <Loader2 className="h-6 w-6 animate-spin text-gray-400" />
+                      <Loader2 className="h-5 w-5 animate-spin text-gray-400" />
                     ) : (
                       card.value
                     )}
                   </p>
-                  <p className="mt-1 text-xs text-gray-400 dark:text-gray-500">
+                  <p className="mt-0.5 text-[10px] text-gray-500 truncate">
                     {card.description}
                   </p>
                 </div>
                 <Tooltip>
                   <TooltipTrigger asChild>
-                    <div className={`shrink-0 rounded-lg p-2 ${card.bgColor} cursor-help`}>
+                    <div className={`shrink-0 rounded-lg p-1.5 ${card.bgColor} cursor-help`}>
                       <span className={card.color}>{card.icon}</span>
                     </div>
                   </TooltipTrigger>

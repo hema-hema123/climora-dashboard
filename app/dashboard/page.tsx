@@ -166,8 +166,8 @@ export default function DashboardPage() {
         <div className="hidden lg:flex lg:flex-1 lg:overflow-hidden">
           {/* Main Content Area */}
           <div className="flex flex-1 flex-col overflow-hidden min-w-0">
-            {/* Stats Row - Compact & high-density */}
-            <div className="shrink-0 border-b border-gray-800 bg-gray-950/90 px-3 py-2 backdrop-blur">
+            {/* Stats Row - Clean unified KPI bar */}
+            <div className="shrink-0 border-b border-white/[0.08] bg-[#0b1016] px-4 py-3">
               <StatsCards />
             </div>
 
@@ -176,23 +176,22 @@ export default function DashboardPage() {
               {/* Map Section */}
               <div
                 className={cn(
-                  'flex flex-1 flex-col overflow-hidden transition-all duration-300 min-w-0',
-                  !desktopSidebarOpen && 'bg-gray-900',
+                  'flex flex-1 flex-col overflow-hidden transition-all duration-300 min-w-0 bg-[#090d11]',
                 )}
               >
                 <div id="climora-map-container" className="min-h-0 min-w-0 flex-1 relative">
                   <HeatMap />
                 </div>
-                <div className="shrink-0 border-t border-gray-800 bg-gray-950 px-3 py-2">
+                <div className="shrink-0 border-t border-white/[0.08] bg-[#0b1016] px-4 py-2.5">
                   <TimeSlider />
                 </div>
               </div>
 
-              {/* Right Panel - Tailored directly to user role, strictly bounded */}
-              <div className="w-[360px] xl:w-[420px] shrink-0 flex flex-col overflow-hidden border-l border-gray-800 bg-gray-900/95">
-                {/* Role Switcher Pill Header */}
-                <div className="p-2.5 border-b border-gray-800 bg-gray-950 shrink-0">
-                  <div className="flex items-center justify-between mb-2 gap-2">
+              {/* Right Panel - Tailored directly to user role, spacious & unified */}
+              <div className="w-[376px] xl:w-[408px] shrink-0 flex flex-col overflow-hidden border-l border-white/[0.08] bg-[#0b1016]">
+                {/* Role Header */}
+                <div className="px-3.5 py-3 border-b border-white/[0.08] shrink-0 space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-1.5 min-w-0">
                       {userRole === 'government' ? (
                         <span className="p-1 rounded bg-emerald-500/20 text-emerald-400 shrink-0">
@@ -245,25 +244,24 @@ export default function DashboardPage() {
                     </button>
                   </div>
 
-                  {/* Locked Active Role Session Banner */}
-                  <div className="flex items-center justify-between p-2 bg-gray-900 rounded-lg border border-gray-800 text-[11px]">
+                  {/* Locked Active Role Session Bar */}
+                  <div className="flex items-center justify-between px-2.5 py-1.5 bg-[#0f161d] rounded-lg border border-white/[0.07] text-[11px]">
                     <div className="flex items-center gap-1.5 text-gray-300 min-w-0">
-                      <Lock className="h-3.5 w-3.5 text-emerald-400 shrink-0" />
-                      <span className="font-medium text-gray-400">Locked Role:</span>
-                      <span className="font-bold text-white capitalize truncate">{userRole} Portal</span>
+                      <Lock className="h-3 w-3 text-emerald-400 shrink-0" />
+                      <span className="font-medium text-white capitalize truncate">{userRole} Session</span>
                     </div>
                     <button
                       type="button"
                       onClick={() => {
                         exitPortal();
-                        showToast('🚪 Exited portal session. Please select your role to enter again.', 'info');
+                        showToast('Exited portal session. Select a role to re-enter.', 'info');
                         router.push('/');
                       }}
-                      className="text-[10px] text-rose-400 hover:text-rose-300 font-semibold transition-colors flex items-center gap-1 cursor-pointer bg-rose-950/40 hover:bg-rose-900/50 px-2 py-1 rounded border border-rose-500/30 shrink-0"
-                      title="Exit to front entrance to choose another role"
+                      className="text-[10px] text-gray-300 hover:text-rose-300 font-medium transition-colors flex items-center gap-1 cursor-pointer hover:bg-rose-500/10 px-2 py-0.5 rounded shrink-0"
+                      title="Exit to landing page to choose another role"
                     >
                       <LogOut className="h-3 w-3" />
-                      <span>Exit Portal (बाहर निकलें)</span>
+                      <span>Switch Role</span>
                     </button>
                   </div>
                 </div>
@@ -336,7 +334,7 @@ export default function DashboardPage() {
                 )}
 
                 {/* Role Specific Content Body */}
-                <div className="flex-1 overflow-y-auto p-3 space-y-3 w-full max-w-full">
+                <div className="flex-1 overflow-y-auto p-3.5 space-y-3.5 w-full max-w-full">
                   {userRole === 'citizen' ? (
                     /* 1. CITIZEN VIEW: Safety alerts, turn-by-turn shaded walk, cooling shelters, 1-click reports */
                     <CitizenDashboardPanel />

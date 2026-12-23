@@ -17,7 +17,7 @@ export function DashboardShell({ children }: DashboardShellProps) {
   const isDashboard = pathname === '/dashboard';
 
   return (
-    <div className="flex min-h-screen flex-col bg-gray-950 text-gray-100 w-full antialiased font-alliance selection:bg-emerald-500 selection:text-black relative">
+    <div className="flex min-h-screen flex-col bg-[#090d11] text-gray-100 w-full antialiased font-alliance selection:bg-emerald-500 selection:text-black relative">
       <Header />
 
       {/* Global Optimistic Floating Toast */}
@@ -58,7 +58,7 @@ export function DashboardShell({ children }: DashboardShellProps) {
         </div>
       ) : (
         // Multi-page Views (Analytics, Mitigation, Reports, Citizen): Smooth natural scrolling across full screen
-        <main className="flex-1 w-full min-w-0 bg-gray-950 overflow-y-auto">
+        <main className="flex-1 w-full min-w-0 bg-[#090d11] overflow-y-auto">
           {children}
         </main>
       )}

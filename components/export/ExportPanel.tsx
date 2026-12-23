@@ -128,34 +128,38 @@ export function ExportPanel() {
   ];
 
   return (
-    <Card className="w-full border border-gray-800 bg-gray-950/80 font-alliance rounded-xl overflow-hidden shadow-lg">
-      <CardHeader className="p-3 border-b border-gray-800">
-        <CardTitle className="flex items-center gap-2 text-sm font-semibold text-white">
-          <Download className="h-4 w-4 text-emerald-400" />
-          Export Official Heat Data
+    <Card className="w-full overflow-hidden">
+      <CardHeader className="p-3.5 pb-2.5 border-b border-white/[0.07]">
+        <CardTitle className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-gray-300">
+          <Download className="h-3.5 w-3.5 text-emerald-400" />
+          Export Report
         </CardTitle>
       </CardHeader>
-      <CardContent className="p-3">
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 w-full">
+      <CardContent className="p-3.5">
+        <div className="grid grid-cols-2 gap-2 w-full">
           {exportOptions.map((option) => (
             <Button
               key={option.format}
               variant="outline"
-              className="h-auto flex-col gap-1 p-2 min-w-0 border-gray-800 bg-gray-900/60 hover:bg-gray-800 cursor-pointer overflow-hidden"
+              className="h-auto flex items-center justify-start gap-2.5 px-3 py-2.5 min-w-0 border-white/[0.08] bg-[#0b1016] hover:bg-white/[0.06] hover:border-white/[0.16] cursor-pointer text-left"
               onClick={() => handleExport(option.format)}
               disabled={exporting !== null}
             >
               {exporting === option.format ? (
-                <div className="h-4 w-4 animate-spin rounded-full border-2 border-emerald-500 border-t-transparent" />
+                <div className="h-4 w-4 animate-spin rounded-full border-2 border-emerald-500 border-t-transparent shrink-0" />
               ) : exported === option.format ? (
-                <Check className="h-4 w-4 text-emerald-400" />
+                <Check className="h-4 w-4 text-emerald-400 shrink-0" />
               ) : (
-                <span className="text-gray-400 shrink-0">{option.icon}</span>
+                <span className="text-emerald-400 shrink-0">{option.icon}</span>
               )}
-              <span className="text-[11px] font-semibold text-center truncate w-full text-white">{option.title}</span>
-              <span className="text-[9px] text-gray-400 text-center truncate w-full">
-                {option.description}
-              </span>
+              <div className="min-w-0">
+                <span className="block text-xs font-semibold text-white truncate">
+                  {option.title}
+                </span>
+                <span className="block text-[10px] text-gray-400 truncate">
+                  {option.description}
+                </span>
+              </div>
             </Button>
           ))}
         </div>

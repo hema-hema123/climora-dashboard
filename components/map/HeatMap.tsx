@@ -241,8 +241,13 @@ export function HeatMap() {
                 },
               }}
             >
-              <LeafletTooltip direction="center" permanent className="!bg-gray-950/85 !text-white !border-gray-700 !text-[10px] !font-semibold !px-1.5 !py-0.5 !rounded !shadow">
-                {zone.name} · {zone.avgTemperature.toFixed(1)}°C
+              <LeafletTooltip direction="top" sticky>
+                <div className="space-y-0.5">
+                  <p className="font-semibold text-white">{zone.name}</p>
+                  <p className="text-[10px] text-gray-300 capitalize">
+                    {zone.avgTemperature.toFixed(1)}°C · {zone.severity} · V:{zone.vulnerabilityScore.toFixed(0)}
+                  </p>
+                </div>
               </LeafletTooltip>
               <Popup>
                 <div className="text-sm p-1">
@@ -416,8 +421,10 @@ export function HeatMap() {
                 weight: 2,
               }}
             >
-              <LeafletTooltip direction="top" permanent className="!bg-purple-950/90 !text-purple-100 !border-purple-500/60 !text-[10px] !font-semibold !px-1.5 !py-0.5 !rounded">
-                {sensor.temperature.toFixed(1)}°C
+              <LeafletTooltip direction="top" offset={[0, -6]}>
+                <span>
+                  {sensor.name} · <strong>{sensor.temperature.toFixed(1)}°C</strong>
+                </span>
               </LeafletTooltip>
               <Popup>
                 <div className="text-sm p-1">
@@ -432,70 +439,34 @@ export function HeatMap() {
           ))}
       </MapContainer>
 
-      {/* Map Style & Mode Selector Pill */}
-      <div className="absolute top-3 right-12 z-[850] flex items-center bg-gray-950/95 border border-gray-800 rounded-lg p-1 backdrop-blur shadow-2xl gap-1 text-[11px] font-medium">
-        <button
-          type="button"
-          onClick={() => {
-            setMapStyle('clean');
-            showToast('🗺️ Map style: Mapbox Clean Streets (API Key Active)', 'info');
-          }}
-          className={`px-2.5 py-1 rounded transition-all cursor-pointer flex items-center gap-1 ${
-            mapStyle === 'clean'
-              ? 'bg-emerald-600 text-white font-bold shadow-sm'
-              : 'text-gray-400 hover:text-white'
-          }`}
-        >
-          <span>🗺️</span>
-          <span>Clean Streets</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            setMapStyle('dark');
-            showToast('🌙 Map style: Mapbox Dark Thermal (API Key Active)', 'info');
-          }}
-          className={`px-2.5 py-1 rounded transition-all cursor-pointer flex items-center gap-1 ${
-            mapStyle === 'dark'
-              ? 'bg-emerald-600 text-white font-bold shadow-sm'
-              : 'text-gray-400 hover:text-white'
-          }`}
-        >
-          <span>🌙</span>
-          <span>Dark</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            setMapStyle('satellite');
-            showToast('🛰️ Map style: Mapbox High-Res Satellite (API Key Active)', 'info');
-          }}
-          className={`px-2.5 py-1 rounded transition-all cursor-pointer flex items-center gap-1 ${
-            mapStyle === 'satellite'
-              ? 'bg-emerald-600 text-white font-bold shadow-sm'
-              : 'text-gray-400 hover:text-white'
-          }`}
-        >
-          <span>🛰️</span>
-          <span>Satellite</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            setMapStyle('osm');
-            showToast('🌍 Map style: OpenStreetMap Global', 'info');
-          }}
-          className={`px-2.5 py-1 rounded transition-all cursor-pointer flex items-center gap-1 ${
-            mapStyle === 'osm'
-              ? 'bg-emerald-600 text-white font-bold shadow-sm'
-              : 'text-gray-400 hover:text-white'
-          }`}
-        >
-          <span>🌍</span>
-          <span>OSM</span>
-        </button>
+      {/* Clean Map Style & Mode Selector Pill (top-right, clear of top-left zoom controls) */}
+      <div className="absolute top-3 right-3 z-[850] flex items-center bg-[#0b1016]/90 border border-white/[0.12] rounded-xl p-1 backdrop-blur-md shadow-xl gap-0.5 text-[11px] font-medium">
+        {(
+          [
+            { id: 'clean', label: 'Streets' },
+            { id: 'dark', label: 'Dark' },
+            { id: 'satellite', label: 'Satellite' },
+            { id: 'osm', label: 'OSM' },
+          ] as const
+        ).map((style) => (
+          <button
+            key={style.id}
+            type="button"
+            onClick={() => {
+              setMapStyle(style.id);
+              showToast(`Map style: ${style.label}`, 'info');
+            }}
+            className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer whitespace-nowrap ${
+              mapStyle === style.id
+                ? 'bg-emerald-500 text-gray-950 font-semibold shadow-sm'
+                : 'text-gray-300 hover:text-white hover:bg-white/[0.06]'
+            }`}
+          >
+            {style.label}
+          </button>
+        ))}
 
-        <div className="h-4 w-px bg-gray-700 mx-0.5" />
+        <div className="h-4 w-px bg-white/[0.12] mx-1" />
 
         <button
           type="button"
@@ -504,49 +475,44 @@ export function HeatMap() {
             setShowNasaGrid(next);
             showToast(
               next
-                ? '📡 NASA POWER 5×5 (25-point) heat grid overlay enabled'
+                ? 'NASA POWER 5×5 heat grid overlay enabled'
                 : 'NASA POWER 5×5 heat grid overlay hidden',
               'info',
             );
           }}
-          className={`px-2 py-1 rounded transition-all cursor-pointer flex items-center gap-1 border text-[11px] font-semibold ${
+          className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer whitespace-nowrap ${
             showNasaGrid
-              ? 'bg-amber-600/90 text-white border-amber-400'
-              : 'bg-gray-900 text-gray-300 border-gray-700 hover:text-white'
+              ? 'bg-amber-500 text-gray-950 font-semibold'
+              : 'text-gray-300 hover:text-white hover:bg-white/[0.06]'
           }`}
-          title="Toggle live 5×5 NASA POWER daily temperature grid (Algorithm 3)"
+          title="Toggle live 5×5 NASA POWER temperature grid"
         >
-          <span>📡</span>
-          <span>{isGridFetching && showNasaGrid ? '5×5...' : '5×5 Grid'}</span>
+          {isGridFetching && showNasaGrid ? 'Grid…' : '5×5 Grid'}
         </button>
 
         <button
           type="button"
           onClick={() => {
             setEnable3D(true);
-            showToast('🏢 Switched to Mapbox 3D Extrusion View', 'info');
+            showToast('Switched to Mapbox 3D view', 'info');
           }}
-          className="px-2.5 py-1 rounded transition-all cursor-pointer flex items-center gap-1 bg-purple-950/70 hover:bg-purple-900 text-purple-200 border border-purple-500/40 text-[11px] font-semibold"
+          className="px-2.5 py-1 rounded-lg transition-all cursor-pointer whitespace-nowrap bg-purple-500/20 hover:bg-purple-500/30 text-purple-200 font-semibold"
         >
-          <span>🏢</span>
-          <span>3D View</span>
+          3D
         </button>
       </div>
 
-      {/* Map City Info Pill */}
-      <div className="absolute bottom-3 left-3 z-[850] flex flex-col gap-1.5 pointer-events-none">
-        <div className="rounded-lg bg-gray-950/95 border border-gray-800 p-2.5 shadow-2xl backdrop-blur pointer-events-auto">
-          <div className="flex items-center justify-between gap-3 mb-0.5">
-            <p className="text-xs font-bold text-white flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
+      {/* Minimal City Info Pill */}
+      <div className="absolute bottom-3 left-3 z-[850] pointer-events-none">
+        <div className="rounded-xl bg-[#0b1016]/90 border border-white/[0.12] px-3 py-2 shadow-xl backdrop-blur-md pointer-events-auto">
+          <div className="flex items-center gap-2">
+            <span className="h-2 w-2 rounded-full bg-emerald-400 shrink-0" />
+            <p className="text-xs font-semibold text-white">
               {selectedCity.name}, {selectedCity.province}
             </p>
-            <span className="text-[10px] font-semibold text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20">
-              Mapbox API Active ✓
-            </span>
           </div>
-          <p className="text-[11px] text-gray-400">
-            Population: {selectedCity.population.toLocaleString('en-IN')} · Layer: {tileLayerConfig.name}
+          <p className="text-[10px] text-gray-400 mt-0.5 pl-4">
+            Pop. {selectedCity.population.toLocaleString('en-IN')} · {tileLayerConfig.name}
           </p>
         </div>
       </div>

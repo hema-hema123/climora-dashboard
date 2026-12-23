@@ -64,19 +64,27 @@ export function ImpactProjections() {
               layout="vertical"
               margin={{ top: 5, right: 10, left: 0, bottom: 5 }}
             >
-              <CartesianGrid strokeDasharray="3 3" horizontal={true} vertical={false} />
+              <CartesianGrid strokeDasharray="3 3" horizontal={true} vertical={false} stroke="rgba(255,255,255,0.06)" />
               <XAxis
                 type="number"
-                tick={{ fontSize: 10 }}
+                tick={{ fontSize: 10, fill: '#9ca3af' }}
+                stroke="rgba(255,255,255,0.12)"
                 tickFormatter={(value) => `-${value}°C`}
               />
-              <YAxis type="category" dataKey="name" tick={{ fontSize: 9 }} width={80} />
+              <YAxis
+                type="category"
+                dataKey="name"
+                tick={{ fontSize: 10, fill: '#d1d5db' }}
+                stroke="rgba(255,255,255,0.12)"
+                width={90}
+              />
               <Tooltip
                 contentStyle={{
-                  backgroundColor: 'white',
-                  border: '1px solid #e5e7eb',
-                  borderRadius: '8px',
+                  backgroundColor: '#0f161d',
+                  border: '1px solid rgba(255,255,255,0.14)',
+                  borderRadius: '10px',
                   fontSize: '12px',
+                  color: '#f3f4f6',
                 }}
                 formatter={(value) => [`-${value}°C`, 'Cooling Effect']}
               />

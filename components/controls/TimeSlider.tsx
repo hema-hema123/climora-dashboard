@@ -109,44 +109,39 @@ export function TimeSlider() {
       : format(new Date(), 'yyyy-MM-dd');
 
   return (
-    <div className="rounded-xl border border-gray-200 bg-white p-3 sm:p-4 shadow-sm dark:border-gray-800 dark:bg-gray-950">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+    <div className="rounded-xl border border-white/[0.08] bg-[#0f161d] px-4 py-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
         <div className="flex items-center gap-2">
-          <Calendar className="h-4 w-4 text-emerald-600" />
-          <span className="text-xs sm:text-sm font-medium text-gray-900 dark:text-white">Time Period</span>
+          <Calendar className="h-3.5 w-3.5 text-emerald-400" />
+          <span className="text-xs font-medium text-gray-300">Time Period</span>
+          <span className="text-xs font-semibold text-emerald-400">{currentMonth}</span>
         </div>
-        <div className="flex items-center gap-2">
-          <input
-            type="date"
-            aria-label="Select date for heat zone analysis"
-            value={formattedInputDate}
-            onChange={handleDatePickerChange}
-            className="rounded-md border border-gray-300 bg-white px-2 py-0.5 text-[11px] text-gray-800 focus:outline-none focus:ring-1 focus:ring-emerald-500 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200"
-          />
-          <span className="text-xs sm:text-sm font-semibold text-emerald-600">{currentMonth}</span>
-        </div>
-      </div>
-
-      <div className="mb-3">
-        <Slider
-          value={[timeSliderValue]}
-          onValueChange={handleSliderChange}
-          max={100}
-          step={100 / 11}
-          className="w-full"
+        <input
+          type="date"
+          aria-label="Select date for heat zone analysis"
+          value={formattedInputDate}
+          onChange={handleDatePickerChange}
+          className="rounded-md border border-white/[0.12] bg-[#0b1016] px-2 py-0.5 text-[11px] text-gray-200 focus:outline-none focus:ring-1 focus:ring-emerald-500 [color-scheme:dark]"
         />
       </div>
 
-      <div className="flex items-center justify-end overflow-x-auto">
-        <div className="flex gap-0.5 sm:gap-1 text-[10px] sm:text-xs text-gray-500">
+      <div className="flex items-center gap-3">
+        <div className="flex-1">
+          <Slider
+            value={[timeSliderValue]}
+            onValueChange={handleSliderChange}
+            max={100}
+            step={100 / 11}
+            className="w-full cursor-pointer"
+          />
+        </div>
+        <div className="hidden sm:flex items-center gap-1 text-[10px] text-gray-500 shrink-0">
           {months.map((month, index) => {
-            // index here is the calendar month (0=Jan, 1=Feb, ..., 11=Dec)
-            // Check if this calendar month matches the selected month
             const isSelected = selectedCalendarMonth === index;
             return (
               <span
                 key={`${month}-${index}`}
-                className={`px-1 ${isSelected ? 'font-semibold text-emerald-600' : ''}`}
+                className={`w-3 text-center ${isSelected ? 'font-bold text-emerald-400' : ''}`}
               >
                 {month.charAt(0)}
               </span>

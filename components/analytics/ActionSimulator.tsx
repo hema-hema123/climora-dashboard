@@ -83,22 +83,19 @@ export function ActionSimulator() {
   };
 
   return (
-    <Card className="border border-emerald-500/30 bg-gradient-to-br from-gray-950 via-gray-900 to-emerald-950/40 shadow-xl overflow-hidden font-alliance w-full max-w-full">
-      <CardHeader className="p-3 border-b border-gray-800">
+    <Card className="border border-white/[0.08] bg-[#0f161d] overflow-hidden font-alliance w-full max-w-full">
+      <CardHeader className="p-3.5 pb-2.5 border-b border-white/[0.07]">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
-            <span className="p-1.5 rounded-lg bg-emerald-500/20 text-emerald-400 shrink-0">
-              <ThermometerSnowflake className="h-4 w-4" />
+            <span className="p-1.5 rounded-lg bg-emerald-500/15 text-emerald-400 shrink-0">
+              <ThermometerSnowflake className="h-3.5 w-3.5" />
             </span>
             <div className="min-w-0">
-              <CardTitle className="text-sm font-bold text-white flex items-center gap-1.5 truncate">
-                <span>Action Plan Simulator</span>
-                <Badge variant="outline" className="text-[9px] border-emerald-500/40 text-emerald-400 uppercase tracking-wide px-1.5 py-0 shrink-0">
-                  Municipal Tool
-                </Badge>
+              <CardTitle className="text-xs font-semibold uppercase tracking-wider text-gray-200 truncate">
+                Action Plan Simulator
               </CardTitle>
               <CardDescription className="text-[11px] text-gray-400 truncate">
-                Adjust cooling actions for {selectedCity.name}
+                Model cooling impact for {selectedCity.name}
               </CardDescription>
             </div>
           </div>
@@ -106,7 +103,7 @@ export function ActionSimulator() {
             size="sm"
             variant="ghost"
             onClick={handleReset}
-            className="text-gray-400 hover:text-white text-xs h-7 px-2 shrink-0 cursor-pointer"
+            className="text-gray-400 hover:text-white hover:bg-white/[0.06] text-[11px] h-7 px-2 shrink-0 cursor-pointer"
           >
             <RefreshCw className="h-3 w-3 mr-1" />
             Reset
@@ -114,9 +111,9 @@ export function ActionSimulator() {
         </div>
       </CardHeader>
 
-      <CardContent className="p-3 space-y-3 w-full max-w-full overflow-hidden">
-        {/* Outcome Dashboard - Tightened columns so numbers never overflow */}
-        <div className="grid grid-cols-3 gap-1 rounded-xl bg-gray-950/90 p-2 border border-gray-800 w-full overflow-hidden">
+      <CardContent className="p-3.5 space-y-3 w-full max-w-full overflow-hidden">
+        {/* Outcome Strip */}
+        <div className="grid grid-cols-3 gap-2 rounded-lg bg-[#0b1016] p-2.5 border border-white/[0.06] w-full">
           <div className="text-center min-w-0 px-1">
             <p className="text-[10px] text-gray-400 flex items-center justify-center gap-1 truncate">
               <ThermometerSnowflake className="h-3 w-3 text-sky-400 shrink-0" />
@@ -159,10 +156,10 @@ export function ActionSimulator() {
           </div>
         )}
 
-        {/* Action Controls - Compact & Non-Overflowing */}
-        <div className="space-y-2.5 w-full">
+        {/* Action Controls */}
+        <div className="space-y-2 w-full">
           {/* Action 1: Urban Trees */}
-          <div className="space-y-1 bg-gray-900/70 p-2 rounded-lg border border-gray-800/80 w-full overflow-hidden">
+          <div className="space-y-1 bg-[#0b1016] p-2.5 rounded-lg border border-white/[0.06] w-full">
             <div className="flex items-center justify-between text-xs gap-2 min-w-0">
               <span className="font-semibold text-gray-200 flex items-center gap-1.5 truncate">
                 <Trees className="h-3.5 w-3.5 text-emerald-400 shrink-0" />
@@ -185,7 +182,7 @@ export function ActionSimulator() {
           </div>
 
           {/* Action 2: Cool Roofs */}
-          <div className="space-y-1 bg-gray-900/70 p-2 rounded-lg border border-gray-800/80 w-full overflow-hidden">
+          <div className="space-y-1 bg-[#0b1016] p-2.5 rounded-lg border border-white/[0.06] w-full">
             <div className="flex items-center justify-between text-xs gap-2 min-w-0">
               <span className="font-semibold text-gray-200 flex items-center gap-1.5 truncate">
                 <Building2 className="h-3.5 w-3.5 text-sky-400 shrink-0" />
@@ -208,7 +205,7 @@ export function ActionSimulator() {
           </div>
 
           {/* Action 3: Water Misting Cannons */}
-          <div className="space-y-1 bg-gray-900/70 p-2 rounded-lg border border-gray-800/80 w-full overflow-hidden">
+          <div className="space-y-1 bg-[#0b1016] p-2.5 rounded-lg border border-white/[0.06] w-full">
             <div className="flex items-center justify-between text-xs gap-2 min-w-0">
               <span className="font-semibold text-gray-200 flex items-center gap-1.5 truncate">
                 <Droplets className="h-3.5 w-3.5 text-cyan-400 shrink-0" />

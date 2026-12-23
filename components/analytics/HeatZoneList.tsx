@@ -62,40 +62,33 @@ export function HeatZoneList() {
                 key={zone.id}
                 aria-label={`View ${zone.name} heat zone on map`}
                 onClick={() => handleZoneClick(zone)}
-                className={`flex w-full items-center gap-3 rounded-lg border p-3 text-left transition-all cursor-pointer ${
+                className={`flex w-full items-center gap-3 rounded-xl border p-3 text-left transition-all cursor-pointer ${
                   isSelected
-                    ? 'border-emerald-500 bg-emerald-950/40 ring-1 ring-emerald-500'
-                    : 'border-gray-100 bg-gray-50/50 hover:border-emerald-200 hover:bg-emerald-50/50 dark:border-gray-800 dark:bg-gray-900/50 dark:hover:border-emerald-800 dark:hover:bg-emerald-950/30'
+                    ? 'border-emerald-500/50 bg-emerald-500/[0.08]'
+                    : 'border-white/[0.07] bg-[#0b1016] hover:border-white/[0.16] hover:bg-white/[0.03]'
                 }`}
               >
-                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-red-100 text-sm font-bold text-red-600 dark:bg-red-900 dark:text-red-400">
+                <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-red-500/15 text-xs font-bold text-red-400">
                   {index + 1}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2">
-                    <p className="truncate font-medium text-gray-900 dark:text-white">{zone.name}</p>
-                    {isSelected && (
-                      <span className="text-[10px] bg-emerald-500/20 text-emerald-400 font-bold px-1.5 py-0.2 rounded">
-                        Active
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-xs text-gray-500 dark:text-gray-400">
-                    {zone.area.toFixed(2)} km² · Vulnerability: {zone.vulnerabilityScore.toFixed(0)}
+                  <p className="truncate text-xs font-semibold text-white">{zone.name}</p>
+                  <p className="text-[11px] text-gray-400 mt-0.5 tabular-nums">
+                    {zone.area.toFixed(2)} km² · Vuln. {zone.vulnerabilityScore.toFixed(0)}/100
                   </p>
                 </div>
-                <div className="text-right">
-                  <p className="font-semibold text-red-600 dark:text-red-400">
+                <div className="text-right shrink-0">
+                  <p className="text-xs font-bold tabular-nums text-white">
                     {formatTemperature(zone.avgTemperature)}
                   </p>
                   <Badge
                     variant={zone.severity as 'extreme' | 'high' | 'moderate' | 'low'}
-                    className="text-xs"
+                    className="text-[10px] capitalize mt-0.5"
                   >
                     {zone.severity}
                   </Badge>
                 </div>
-                <ArrowRight className="h-4 w-4 text-gray-400" />
+                <ArrowRight className="h-3.5 w-3.5 text-gray-500 shrink-0" />
               </button>
             );
           })}

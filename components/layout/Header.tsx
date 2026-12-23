@@ -155,15 +155,15 @@ export function Header() {
     { href: '/dashboard', label: 'Live Map', icon: MapPin },
     { href: '/analytics', label: 'Analytics', icon: BarChart3 },
     { href: '/mitigation', label: 'Mitigation', icon: TreeDeciduous },
-    { href: '/reports', label: 'Reports & HAP', icon: FileText },
-    { href: '/citizen', label: 'Citizen Action', icon: Users },
+    { href: '/reports', label: 'Reports', icon: FileText },
+    { href: '/citizen', label: 'Citizen', icon: Users },
   ];
 
   return (
     <>
-      <header className="sticky top-0 z-[10000] flex h-16 items-center justify-between border-b border-gray-800 bg-gray-950/95 px-3 sm:px-4 backdrop-blur supports-[backdrop-filter]:bg-gray-950/80 w-full">
+      <header className="sticky top-0 z-[10000] flex h-16 items-center justify-between gap-3 border-b border-white/[0.08] bg-[#0b1016]/95 px-4 sm:px-5 backdrop-blur-md w-full">
         {/* Left Side: Logo & Sidebar Toggles */}
-        <div className="flex items-center gap-2 sm:gap-4 shrink-0">
+        <div className="flex items-center gap-2.5 shrink-0">
           <Button
             variant="ghost"
             size="icon"
@@ -192,41 +192,41 @@ export function Header() {
 
           <Link
             href="/"
-            className="flex items-center gap-2.5 hover:opacity-85 transition-opacity cursor-pointer shrink-0"
+            className="flex items-center gap-2.5 hover:opacity-90 transition-opacity cursor-pointer shrink-0"
           >
-            <div className="relative h-9 w-9 shrink-0">
+            <div className="relative h-8 w-8 shrink-0">
               <Image
                 src="/favicons/LIGHT-GREEN-LOGO.svg"
                 alt="Climora Logo"
                 fill
                 className="object-contain"
                 unoptimized
+                priority
               />
             </div>
             <div className="hidden sm:block shrink-0">
-              <div className="flex items-center gap-1.5">
-                <span className="text-lg font-bold text-white font-alliance tracking-tight">Climora</span>
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
-              </div>
-              <p className="text-[10px] text-gray-400 -mt-0.5">
-                Urban Heat Island Intelligence
+              <span className="text-base font-bold text-white font-alliance tracking-tight leading-none block">
+                Climora
+              </span>
+              <p className="text-[10px] text-gray-400 leading-tight mt-0.5">
+                Climate Intelligence
               </p>
             </div>
           </Link>
         </div>
 
         {/* Center: Multi-Page Navigation Bar */}
-        <nav className="hidden lg:flex items-center gap-1 mx-2">
+        <nav className="hidden lg:flex items-center gap-0.5 rounded-full border border-white/[0.07] bg-white/[0.03] p-1">
           {navLinks.map((link) => {
             const isActive = pathname === link.href;
             return (
               <Link
                 key={link.href}
                 href={link.href}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all ${
                   isActive
-                    ? 'bg-emerald-500/20 text-emerald-400 font-semibold shadow-sm border border-emerald-500/30'
-                    : 'text-gray-300 hover:text-white hover:bg-gray-800/60'
+                    ? 'bg-emerald-500/20 text-emerald-300 font-semibold'
+                    : 'text-gray-400 hover:text-white hover:bg-white/[0.06]'
                 }`}
               >
                 <link.icon className="h-3.5 w-3.5" />
@@ -409,7 +409,7 @@ export function Header() {
                 className="cursor-pointer text-xs text-rose-400 hover:text-rose-300 font-semibold py-2 px-2.5 flex items-center gap-2 hover:bg-rose-950/40 rounded-md transition-colors"
               >
                 <LogOut className="h-3.5 w-3.5" />
-                <span>Exit Portal to Switch Role (बाहर निकलें)</span>
+                <span>Exit Portal to Switch Role</span>
               </DropdownMenuItem>
 
               <DropdownMenuSeparator className="bg-gray-800 my-1" />

@@ -161,26 +161,26 @@ export function TemperatureChart() {
                     <stop offset="95%" stopColor="#22c55e" stopOpacity={0} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" />
                 <XAxis
                   dataKey="date"
                   tickFormatter={formatDate}
-                  tick={{ fontSize: 10 }}
-                  stroke="#9ca3af"
+                  tick={{ fontSize: 10, fill: '#9ca3af' }}
+                  stroke="rgba(255,255,255,0.12)"
                   interval="preserveStartEnd"
                 />
                 <YAxis
-                  tick={{ fontSize: 11 }}
-                  stroke="#9ca3af"
+                  tick={{ fontSize: 11, fill: '#9ca3af' }}
+                  stroke="rgba(255,255,255,0.12)"
                   tickFormatter={(value) => `${value}°`}
                 />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: 'white',
-                    border: '1px solid #e5e7eb',
-                    borderRadius: '8px',
+                    backgroundColor: '#0f161d',
+                    border: '1px solid rgba(255,255,255,0.14)',
+                    borderRadius: '10px',
                     fontSize: '12px',
-                    color: '#111827',
+                    color: '#f3f4f6',
                   }}
                   formatter={(value, name) => [
                     `${Number(value).toFixed(1)}°C`,
@@ -216,20 +216,20 @@ export function TemperatureChart() {
               </AreaChart>
             ) : (
               <BarChart data={monthlyChartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
-                <XAxis dataKey="month" tick={{ fontSize: 10 }} stroke="#9ca3af" />
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" />
+                <XAxis dataKey="month" tick={{ fontSize: 10, fill: '#9ca3af' }} stroke="rgba(255,255,255,0.12)" />
                 <YAxis
-                  tick={{ fontSize: 11 }}
-                  stroke="#9ca3af"
+                  tick={{ fontSize: 11, fill: '#9ca3af' }}
+                  stroke="rgba(255,255,255,0.12)"
                   tickFormatter={(value) => `${value}°`}
                 />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: 'white',
-                    border: '1px solid #e5e7eb',
-                    borderRadius: '8px',
+                    backgroundColor: '#0f161d',
+                    border: '1px solid rgba(255,255,255,0.14)',
+                    borderRadius: '10px',
                     fontSize: '12px',
-                    color: '#111827',
+                    color: '#f3f4f6',
                   }}
                   formatter={(value, name) => [
                     `${Number(value).toFixed(1)}°C`,
