@@ -12,15 +12,16 @@ import {
 } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { AuthModal } from '@/components/auth/AuthModal';
 import Footer from '@/components/layout/Footer';
+import { useDashboardStore } from '@/lib/store';
 import type { UserRole } from '@/types';
 import dashboardImage from './dashboard/verdantimage.png';
 
 export default function LandingPage() {
-  const [authModalOpen, setAuthModalOpen] = useState(false);
-  const [authRole, setAuthRole] = useState<UserRole>('government');
+  const router = useRouter();
+  const { setUserRole } = useDashboardStore();
 
   // Interactive Front-Page Sandbox
   const [sandboxTrees, setSandboxTrees] = useState(false);
@@ -33,9 +34,9 @@ export default function LandingPage() {
   const currentTemp = (baseTemp - coolingOffset).toFixed(1);
   const citizensSaved = Math.round(coolingOffset * 85000);
 
-  const handleOpenAuth = (role: UserRole) => {
-    setAuthRole(role);
-    setAuthModalOpen(true);
+  const handleOpenRole = (role: UserRole) => {
+    setUserRole(role);
+    router.push('/dashboard');
   };
 
   return (
@@ -100,14 +101,14 @@ export default function LandingPage() {
           <div className="flex items-center gap-2.5 shrink-0">
             <button
               type="button"
-              onClick={() => handleOpenAuth('citizen')}
+              onClick={() => handleOpenRole('citizen')}
               className="hidden sm:inline-flex items-center rounded-lg bg-white/10 hover:bg-white/20 text-white font-medium px-3.5 py-2 text-xs transition-colors border border-white/15 cursor-pointer"
             >
-              Citizen Portal
+              Citizen View
             </button>
             <button
               type="button"
-              onClick={() => handleOpenAuth('government')}
+              onClick={() => handleOpenRole('government')}
               className="inline-flex items-center gap-1 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-gray-950 font-bold px-4 py-2 text-xs transition-colors shadow-sm cursor-pointer"
             >
               Launch Platform
@@ -142,10 +143,10 @@ export default function LandingPage() {
           <div className="mt-9 max-w-6xl">
             <div className="mb-4">
               <span className="text-[11px] font-bold uppercase tracking-wider text-[#1f2b26] bg-[#c0ffbd] px-2.5 py-0.5 rounded inline-block">
-                Select Your Access Role to Enter
+                Choose a Dashboard View
               </span>
               <p className="text-xs sm:text-sm text-gray-700 mt-1.5 font-medium">
-                Verify your role to open tailored dashboard controls, live NASA POWER layers, and action plans:
+                Switch freely between planner, citizen, and researcher views — no login required:
               </p>
             </div>
 
@@ -184,10 +185,10 @@ export default function LandingPage() {
                 </div>
                 <button
                   type="button"
-                  onClick={() => handleOpenAuth('government')}
+                  onClick={() => handleOpenRole('government')}
                   className="w-full bg-emerald-400 hover:bg-emerald-300 text-gray-950 font-bold py-2.5 px-4 rounded-xl text-xs flex items-center justify-center gap-1.5 transition-colors shadow-sm cursor-pointer"
                 >
-                  Verify & Enter Municipal Portal
+                  Open Municipal View
                   <ChevronRight className="h-4 w-4" />
                 </button>
               </div>
@@ -226,10 +227,10 @@ export default function LandingPage() {
                 </div>
                 <button
                   type="button"
-                  onClick={() => handleOpenAuth('citizen')}
+                  onClick={() => handleOpenRole('citizen')}
                   className="w-full bg-sky-600 hover:bg-sky-700 text-white font-bold py-2.5 px-4 rounded-xl text-xs flex items-center justify-center gap-1.5 transition-colors shadow-sm cursor-pointer"
                 >
-                  Verify & Enter Citizen Portal
+                  Open Citizen View
                   <ChevronRight className="h-4 w-4" />
                 </button>
               </div>
@@ -268,10 +269,10 @@ export default function LandingPage() {
                 </div>
                 <button
                   type="button"
-                  onClick={() => handleOpenAuth('researcher')}
+                  onClick={() => handleOpenRole('researcher')}
                   className="w-full bg-purple-600 hover:bg-purple-700 text-white font-bold py-2.5 px-4 rounded-xl text-xs flex items-center justify-center gap-1.5 transition-colors shadow-sm cursor-pointer"
                 >
-                  Verify & Enter Research Portal
+                  Open Researcher View
                   <ChevronRight className="h-4 w-4" />
                 </button>
               </div>
@@ -385,7 +386,7 @@ export default function LandingPage() {
 
                 <button
                   type="button"
-                  onClick={() => handleOpenAuth('government')}
+                  onClick={() => handleOpenRole('government')}
                   className="bg-emerald-400 hover:bg-emerald-300 text-gray-950 font-bold px-4 py-2 rounded-lg text-xs inline-flex items-center gap-1.5 transition-colors shrink-0 cursor-pointer"
                 >
                   Launch Full Platform
@@ -432,9 +433,6 @@ export default function LandingPage() {
       </main>
 
       <Footer />
-
-      {/* Role Verification & Authentication Dialog */}
-      <AuthModal open={authModalOpen} onOpenChange={setAuthModalOpen} defaultRole={authRole} />
     </div>
   );
 }

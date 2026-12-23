@@ -1,30 +1,23 @@
 'use client';
 
 import {
-  AlertTriangle,
   BarChart3,
   Building2,
   Footprints,
   Layers,
-  Lock,
-  LogOut,
   Map as MapIcon,
   Shield,
-  ShieldCheck,
-  Sparkles,
   TreeDeciduous,
   Users,
 } from 'lucide-react';
 import dynamic from 'next/dynamic';
-import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { ActionSimulator } from '@/components/analytics/ActionSimulator';
 import { CityComparison } from '@/components/analytics/CityComparison';
 import { HeatZoneList } from '@/components/analytics/HeatZoneList';
 import { ImpactProjections } from '@/components/analytics/ImpactProjections';
 import { StatsCards } from '@/components/analytics/StatsCards';
 import { TemperatureChart } from '@/components/analytics/TemperatureChart';
-import { AuthModal } from '@/components/auth/AuthModal';
 import { CitizenDashboardPanel } from '@/components/citizen/CitizenDashboardPanel';
 import { TimeSlider } from '@/components/controls/TimeSlider';
 import { ExportPanel } from '@/components/export/ExportPanel';
@@ -49,31 +42,22 @@ const HeatMap = dynamic(() => import('@/components/map/HeatMap').then((mod) => m
 });
 
 export default function DashboardPage() {
-  const router = useRouter();
   const {
     dashboardTab,
     setDashboardTab,
-    desktopSidebarOpen,
     implementedRecommendations,
     userRole,
     setUserRole,
-    userProfile,
-    hasSelectedRole,
-    exitPortal,
     showToast,
   } = useDashboardStore();
 
   const [govSubTab, setGovSubTab] = useState<'actions' | 'charts'>('actions');
   const [researchSubTab, setResearchSubTab] = useState<'trends' | 'projections'>('trends');
-  const [authModalOpen, setAuthModalOpen] = useState(false);
-  const [authDefaultRole, setAuthDefaultRole] = useState<UserRole>('government');
 
-  useEffect(() => {
-    // If user arrives at dashboard without selecting a role, prompt mandatory role gate
-    if (!hasSelectedRole) {
-      setAuthModalOpen(true);
-    }
-  }, [hasSelectedRole]);
+  const handleRoleSwitch = (role: UserRole, label: string) => {
+    setUserRole(role);
+    showToast(`Switched to ${label} view`, 'info');
+  };
 
   return (
     <DashboardShell>
@@ -189,80 +173,53 @@ export default function DashboardPage() {
 
               {/* Right Panel - Tailored directly to user role, spacious & unified */}
               <div className="w-[376px] xl:w-[408px] shrink-0 flex flex-col overflow-hidden border-l border-white/[0.08] bg-[#0b1016]">
-                {/* Role Header */}
+                {/* Simple 1-Click View Switcher */}
                 <div className="px-3.5 py-3 border-b border-white/[0.08] shrink-0 space-y-2.5">
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-1.5 min-w-0">
-                      {userRole === 'government' ? (
-                        <span className="p-1 rounded bg-emerald-500/20 text-emerald-400 shrink-0">
-                          <Building2 className="h-3.5 w-3.5" />
-                        </span>
-                      ) : userRole === 'citizen' ? (
-                        <span className="p-1 rounded bg-sky-500/20 text-sky-400 shrink-0">
-                          <Users className="h-3.5 w-3.5" />
-                        </span>
-                      ) : (
-                        <span className="p-1 rounded bg-purple-500/20 text-purple-400 shrink-0">
-                          <Shield className="h-3.5 w-3.5" />
-                        </span>
-                      )}
-                      <span className="text-xs font-bold text-white truncate">
-                        {userRole === 'government'
-                          ? 'Municipal Authority Hub'
-                          : userRole === 'citizen'
-                            ? 'Citizen Public Portal'
-                            : 'Scientific Telemetry Hub'}
+                  <div className="flex items-center gap-2 min-w-0">
+                    {userRole === 'government' ? (
+                      <span className="p-1 rounded bg-emerald-500/20 text-emerald-400 shrink-0">
+                        <Building2 className="h-3.5 w-3.5" />
                       </span>
-                    </div>
-
-                    {/* Official Verification Badge */}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setAuthDefaultRole(userRole);
-                        setAuthModalOpen(true);
-                      }}
-                      className={cn(
-                        'text-[10px] font-semibold px-2 py-0.5 rounded border transition-all cursor-pointer flex items-center gap-1 shrink-0',
-                        userProfile?.verified
-                          ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30 hover:bg-emerald-500/20'
-                          : 'bg-amber-500/10 text-amber-300 border-amber-500/30 hover:bg-amber-500/20',
-                      )}
-                      title="Click to view credentials or re-verify identity"
-                    >
-                      {userProfile?.verified ? (
-                        <>
-                          <ShieldCheck className="h-3 w-3 text-emerald-400 shrink-0" />
-                          <span className="truncate">{userProfile.badge || 'Verified ✓'}</span>
-                        </>
-                      ) : (
-                        <>
-                          <AlertTriangle className="h-3 w-3 text-amber-400 shrink-0" />
-                          <span>Verify Identity</span>
-                        </>
-                      )}
-                    </button>
+                    ) : userRole === 'citizen' ? (
+                      <span className="p-1 rounded bg-sky-500/20 text-sky-400 shrink-0">
+                        <Users className="h-3.5 w-3.5" />
+                      </span>
+                    ) : (
+                      <span className="p-1 rounded bg-purple-500/20 text-purple-400 shrink-0">
+                        <Shield className="h-3.5 w-3.5" />
+                      </span>
+                    )}
+                    <span className="text-xs font-bold text-white truncate">
+                      {userRole === 'government'
+                        ? 'Municipal Planner View'
+                        : userRole === 'citizen'
+                          ? 'Citizen Public View'
+                          : 'Researcher Telemetry View'}
+                    </span>
                   </div>
 
-                  {/* Locked Active Role Session Bar */}
-                  <div className="flex items-center justify-between px-2.5 py-1.5 bg-[#0f161d] rounded-lg border border-white/[0.07] text-[11px]">
-                    <div className="flex items-center gap-1.5 text-gray-300 min-w-0">
-                      <Lock className="h-3 w-3 text-emerald-400 shrink-0" />
-                      <span className="font-medium text-white capitalize truncate">{userRole} Session</span>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        exitPortal();
-                        showToast('Exited portal session. Select a role to re-enter.', 'info');
-                        router.push('/');
-                      }}
-                      className="text-[10px] text-gray-300 hover:text-rose-300 font-medium transition-colors flex items-center gap-1 cursor-pointer hover:bg-rose-500/10 px-2 py-0.5 rounded shrink-0"
-                      title="Exit to landing page to choose another role"
-                    >
-                      <LogOut className="h-3 w-3" />
-                      <span>Switch Role</span>
-                    </button>
+                  <div className="grid grid-cols-3 gap-1 p-0.5 bg-[#0f161d] rounded-lg border border-white/[0.07]">
+                    {(
+                      [
+                        { id: 'government', label: 'Municipal', active: 'bg-emerald-500 text-gray-950' },
+                        { id: 'citizen', label: 'Citizen', active: 'bg-sky-500 text-white' },
+                        { id: 'researcher', label: 'Research', active: 'bg-purple-500 text-white' },
+                      ] as const
+                    ).map((item) => (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => handleRoleSwitch(item.id, item.label)}
+                        className={cn(
+                          'py-1.5 rounded-md text-[11px] font-semibold transition-colors cursor-pointer',
+                          userRole === item.id
+                            ? item.active
+                            : 'text-gray-400 hover:text-white',
+                        )}
+                      >
+                        {item.label}
+                      </button>
+                    ))}
                   </div>
                 </div>
 
@@ -379,13 +336,6 @@ export default function DashboardPage() {
           </div>
         </div>
       </div>
-
-      {/* Role Verification & Authentication Dialog */}
-      <AuthModal
-        open={authModalOpen}
-        onOpenChange={setAuthModalOpen}
-        defaultRole={authDefaultRole}
-      />
     </DashboardShell>
   );
 }

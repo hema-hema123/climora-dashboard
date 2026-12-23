@@ -133,14 +133,3 @@ export interface ExportOptions {
 }
 
 export type UserRole = 'government' | 'citizen' | 'researcher';
-
-export interface UserProfile {
-  name: string;
-  email: string;
-  role: UserRole;
-  organization?: string;
-  department?: string;
-  verified?: boolean;
-  officerId?: string;
-  badge?: string;
-}

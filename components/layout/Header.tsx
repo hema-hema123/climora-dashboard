@@ -3,17 +3,13 @@
 import {
   BarChart3,
   Building2,
-  CheckCircle2,
   ChevronDown,
   Download,
   FileImage,
   FileSpreadsheet,
   FileText,
   Info,
-  KeyRound,
   Layers,
-  Lock,
-  LogOut,
   MapPin,
   Menu,
   PanelLeftClose,
@@ -21,22 +17,19 @@ import {
   Printer,
   Search,
   Shield,
-  ShieldCheck,
   TreeDeciduous,
   Users,
   X,
 } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import { useMemo, useState } from 'react';
-import { AuthModal } from '@/components/auth/AuthModal';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
@@ -53,11 +46,8 @@ import { cn } from '@/lib/utils';
 
 export function Header() {
   const pathname = usePathname();
-  const router = useRouter();
   const [cityQuery, setCityQuery] = useState('');
   const [citySearchOpen, setCitySearchOpen] = useState(false);
-  const [authModalOpen, setAuthModalOpen] = useState(false);
-  const [authDefaultRole, setAuthDefaultRole] = useState<UserRole>('government');
 
   const {
     selectedCity,
@@ -69,8 +59,6 @@ export function Header() {
     setDesktopSidebarOpen,
     userRole,
     setUserRole,
-    userProfile,
-    exitPortal,
     showToast,
   } = useDashboardStore();
 
@@ -316,20 +304,20 @@ export function Header() {
             )}
           </div>
 
-          {/* Role & Access Controller Dropdown - Cleanly Proportioned */}
+          {/* Simple 1-Click View Switcher Dropdown */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <button
                 type="button"
                 className={cn(
-                  'h-9 px-2 sm:px-2.5 rounded-lg flex items-center gap-1.5 text-xs font-semibold border transition-all cursor-pointer shadow-sm shrink-0',
+                  'h-9 px-2.5 rounded-lg flex items-center gap-1.5 text-xs font-semibold border transition-all cursor-pointer shrink-0',
                   userRole === 'government'
-                    ? 'bg-emerald-950/80 text-emerald-300 border-emerald-500/50 hover:bg-emerald-900/80'
+                    ? 'bg-emerald-950/70 text-emerald-300 border-emerald-500/40 hover:bg-emerald-900/70'
                     : userRole === 'citizen'
-                      ? 'bg-sky-950/80 text-sky-300 border-sky-500/50 hover:bg-sky-900/80'
-                      : 'bg-purple-950/80 text-purple-300 border-purple-500/50 hover:bg-purple-900/80',
+                      ? 'bg-sky-950/70 text-sky-300 border-sky-500/40 hover:bg-sky-900/70'
+                      : 'bg-purple-950/70 text-purple-300 border-purple-500/40 hover:bg-purple-900/70',
                 )}
-                title="Current Portal Role & Identity"
+                title="Switch Dashboard View"
               >
                 {userRole === 'government' ? (
                   <Building2 className="h-3.5 w-3.5 text-emerald-400 shrink-0" />
@@ -338,92 +326,43 @@ export function Header() {
                 ) : (
                   <Shield className="h-3.5 w-3.5 text-purple-400 shrink-0" />
                 )}
-
-                <span className="font-bold text-white whitespace-nowrap text-[11px] sm:text-xs">
+                <span className="font-semibold text-white whitespace-nowrap text-[11px] sm:text-xs">
                   {userRole === 'government'
-                    ? 'Govt'
+                    ? 'Municipal'
                     : userRole === 'citizen'
                       ? 'Citizen'
                       : 'Research'}
                 </span>
-
-                {userProfile?.verified ? (
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shrink-0" title="Verified Identity" />
-                ) : (
-                  <span className="h-1.5 w-1.5 rounded-full bg-amber-400 shrink-0" title="Unverified" />
-                )}
-
                 <ChevronDown className="h-3 w-3 text-gray-400 shrink-0" />
               </button>
             </DropdownMenuTrigger>
 
-            <DropdownMenuContent align="end" className="w-64 bg-gray-950 border border-gray-800 text-gray-200 p-2 shadow-2xl font-alliance">
-              <div className="px-2 py-1.5 border-b border-gray-800 mb-1.5">
-                <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400">
-                    Active Clearance
-                  </span>
-                  <span
-                    className={cn(
-                      'text-[9px] font-semibold px-1.5 py-0.5 rounded border',
-                      userProfile?.verified
-                        ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
-                        : 'bg-amber-500/20 text-amber-300 border-amber-500/40',
-                    )}
-                  >
-                    {userProfile?.verified ? 'Verified ✓' : 'Unverified'}
-                  </span>
-                </div>
-                <p className="text-xs font-bold text-white mt-1 truncate">
-                  {userProfile?.name || (userRole === 'government' ? 'Municipal Officer' : userRole === 'citizen' ? 'Citizen Resident' : 'Scholar')}
-                </p>
-                <p className="text-[10px] text-gray-400 truncate">
-                  {userProfile?.organization || 'Municipal Authority'}
-                </p>
-                {userProfile?.officerId && (
-                  <p className="text-[10px] text-emerald-400 font-mono mt-0.5">
-                    ID: {userProfile.officerId}
-                  </p>
-                )}
-              </div>
-
-              {/* Locked Portal Session Info */}
-              <div className="p-2 my-1.5 rounded-lg bg-gray-900 border border-gray-800 text-[11px] space-y-1">
-                <div className="flex items-center gap-1.5 text-emerald-400 font-semibold">
-                  <Lock className="h-3.5 w-3.5 shrink-0" />
-                  <span>Role Locked for Active Session</span>
-                </div>
-                <p className="text-[10px] text-gray-400 leading-relaxed">
-                  Inside the platform, role switching is locked. To access a different portal, please exit to the front entrance.
-                </p>
-              </div>
-
-              <DropdownMenuSeparator className="bg-gray-800 my-1" />
-
-              <DropdownMenuItem
-                onClick={() => {
-                  exitPortal();
-                  showToast('🚪 Exited portal session. Select your role to re-enter.', 'info');
-                  router.push('/');
-                }}
-                className="cursor-pointer text-xs text-rose-400 hover:text-rose-300 font-semibold py-2 px-2.5 flex items-center gap-2 hover:bg-rose-950/40 rounded-md transition-colors"
-              >
-                <LogOut className="h-3.5 w-3.5" />
-                <span>Exit Portal to Switch Role</span>
-              </DropdownMenuItem>
-
-              <DropdownMenuSeparator className="bg-gray-800 my-1" />
-
-              <DropdownMenuItem
-                onClick={() => {
-                  setAuthDefaultRole(userRole);
-                  setAuthModalOpen(true);
-                }}
-                className="cursor-pointer text-xs text-emerald-400 hover:text-emerald-300 font-medium py-1.5 px-2 flex items-center gap-2"
-              >
-                <KeyRound className="h-3.5 w-3.5" />
-                <span>Verify / Update Credentials</span>
-              </DropdownMenuItem>
+            <DropdownMenuContent align="end" className="w-52 bg-[#0f161d] border border-white/[0.12] text-gray-200 p-1.5 shadow-2xl font-alliance">
+              <p className="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-gray-500">
+                Switch View
+              </p>
+              {(
+                [
+                  { id: 'government' as UserRole, label: 'Municipal Planner', icon: Building2, color: 'text-emerald-400' },
+                  { id: 'citizen' as UserRole, label: 'Citizen View', icon: Users, color: 'text-sky-400' },
+                  { id: 'researcher' as UserRole, label: 'Researcher View', icon: Shield, color: 'text-purple-400' },
+                ]
+              ).map((option) => (
+                <DropdownMenuItem
+                  key={option.id}
+                  onClick={() => {
+                    setUserRole(option.id);
+                    showToast(`Switched to ${option.label}`, 'info');
+                  }}
+                  className={cn(
+                    'cursor-pointer text-xs py-2 px-2.5 flex items-center gap-2 rounded-md',
+                    userRole === option.id && 'bg-white/[0.08] text-white font-semibold',
+                  )}
+                >
+                  <option.icon className={cn('h-3.5 w-3.5', option.color)} />
+                  <span>{option.label}</span>
+                </DropdownMenuItem>
+              ))}
             </DropdownMenuContent>
           </DropdownMenu>
 
@@ -520,9 +459,6 @@ export function Header() {
           );
         })}
       </div>
-
-      {/* Role & Authentication Switcher Modal */}
-      <AuthModal open={authModalOpen} onOpenChange={setAuthModalOpen} defaultRole={userRole} />
     </>
   );
 }

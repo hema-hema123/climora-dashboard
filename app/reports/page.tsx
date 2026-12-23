@@ -170,7 +170,7 @@ export default function ReportsPage() {
             <div className="text-left sm:text-right text-xs text-gray-400 print:text-gray-600">
               <p><strong className="text-gray-300 print:text-black">Target City:</strong> {selectedCity.name}, {selectedCity.province}</p>
               <p><strong className="text-gray-300 print:text-black">Observation Date:</strong> {new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
-              <p><strong className="text-gray-300 print:text-black">Authority Status:</strong> {isGovernment ? 'Verified Municipal Operator' : 'Public Access View'}</p>
+              <p><strong className="text-gray-300 print:text-black">View Mode:</strong> {isGovernment ? 'Municipal Planner View' : 'Public Access View'}</p>
             </div>
           </div>
 

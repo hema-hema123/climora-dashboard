@@ -26,7 +26,7 @@ import { useDashboardStore } from '@/lib/store';
 import { formatNumber } from '@/lib/utils';
 
 export function ActionSimulator() {
-  const { selectedCity, userRole, userProfile, showToast } = useDashboardStore();
+  const { selectedCity, showToast } = useDashboardStore();
 
   // Interactive slider values
   const [treeCanopyBoost, setTreeCanopyBoost] = useState<number>(25); // %
@@ -49,20 +49,12 @@ export function ActionSimulator() {
     waterMistingUnits * 0.12
   ).toFixed(1);
 
-  const isVerifiedGovt = userRole === 'government' && userProfile?.verified;
-
   const handleDispatch = () => {
     setActionDispatched(true);
-    const officerSignature = userProfile?.officerId ? ` [Officer ID: ${userProfile.officerId}]` : ' [MCD-URC-7491]';
-    const officerName = userProfile?.name || 'Dr. Rajesh Verma';
-    
     setDispatchFeedback(
-      `✓ Official Directives Transmitted: Sanctioned by ${officerName}${officerSignature}. Emergency misting and shade directives sent to ward engineers.`,
+      `Action plan brief prepared for ${selectedCity.name}: -${totalCooling.toFixed(1)}°C estimated cooling, est. capex ₹${estimatedCostCr} Cr.`,
     );
-    showToast(
-      `🏛️ Municipal Action Plan Dispatched for ${selectedCity.name}!`,
-      'success',
-    );
+    showToast(`Action plan updated for ${selectedCity.name}`, 'success');
     setTimeout(() => {
       setDispatchFeedback(null);
     }, 6000);
