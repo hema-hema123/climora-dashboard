@@ -16,7 +16,7 @@ import { useMemo } from 'react';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { useHeatIslandComparison, useLiveCityWeather } from '@/hooks/useClimateData';
-import { generateCityStats, generateSensorLocations } from '@/lib/data';
+import { generateCityStats, generateHeatZones, generateSensorLocations } from '@/lib/data';
 import { useDashboardStore } from '@/lib/store';
 import { cn } from '@/lib/utils';
 import type { LayerType } from '@/types';
@@ -73,6 +73,7 @@ const layers: {
 export function Sidebar() {
   const {
     selectedCity,
+    selectedDate,
     sidebarOpen,
     desktopSidebarOpen,
     setSidebarOpen,
@@ -81,9 +82,23 @@ export function Sidebar() {
     enable3D,
     setEnable3D,
   } = useDashboardStore();
-  const { data: liveWeather } = useLiveCityWeather(selectedCity);
+  const { data: liveWeather } = useLiveCityWeather(selectedCity, selectedDate);
   const { data: heatIslandData } = useHeatIslandComparison(selectedCity);
   const cityStats = useMemo(() => generateCityStats(selectedCity), [selectedCity]);
+  const zoneRange = useMemo(() => {
+    const zones = generateHeatZones(
+      selectedCity,
+      selectedDate,
+      liveWeather?.urbanTemp,
+      liveWeather?.maxTemp,
+    );
+    const temps = zones.map((z) => z.avgTemperature);
+    return {
+      min: Math.min(...temps),
+      max: Math.max(...temps),
+    };
+  }, [selectedCity, selectedDate, liveWeather?.urbanTemp, liveWeather?.maxTemp]);
+  const q = (fraction: number) => (zoneRange.min + (zoneRange.max - zoneRange.min) * fraction).toFixed(1);
   const sensorCount = useMemo(
     () => generateSensorLocations(selectedCity, liveWeather?.urbanTemp).length,
     [selectedCity, liveWeather?.urbanTemp],
@@ -219,25 +234,40 @@ export function Sidebar() {
           <div className="border-t border-white/[0.07] pt-4">
             <h3 className="mb-2.5 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-gray-400">
               <ThermometerSun className="h-3.5 w-3.5 text-orange-400" />
-              Severity Legend
+              Heat Gradient
             </h3>
             <div className="space-y-2 rounded-lg bg-[#0f161d] border border-white/[0.06] p-2.5">
-              <div className="flex items-center gap-2.5 text-xs">
-                <div className="h-2.5 w-5 rounded-sm bg-[#22c55e] shrink-0" />
-                <span className="text-gray-300">Low (&lt;36°C)</span>
+              <div className="flex items-center justify-between gap-2 text-xs">
+                <span className="flex items-center gap-2 text-gray-300">
+                  <span className="h-2.5 w-5 rounded-sm bg-[#22c55e] shrink-0" />
+                  Low (Coolest)
+                </span>
+                <span className="text-[10px] tabular-nums text-gray-400">~{q(0)}°C</span>
               </div>
-              <div className="flex items-center gap-2.5 text-xs">
-                <div className="h-2.5 w-5 rounded-sm bg-[#f97316] shrink-0" />
-                <span className="text-gray-300">Moderate (36–40°C)</span>
+              <div className="flex items-center justify-between gap-2 text-xs">
+                <span className="flex items-center gap-2 text-gray-300">
+                  <span className="h-2.5 w-5 rounded-sm bg-[#f97316] shrink-0" />
+                  Moderate
+                </span>
+                <span className="text-[10px] tabular-nums text-gray-400">~{q(0.35)}°C</span>
               </div>
-              <div className="flex items-center gap-2.5 text-xs">
-                <div className="h-2.5 w-5 rounded-sm bg-[#dc2626] shrink-0" />
-                <span className="text-gray-300">High (40–44°C)</span>
+              <div className="flex items-center justify-between gap-2 text-xs">
+                <span className="flex items-center gap-2 text-gray-300">
+                  <span className="h-2.5 w-5 rounded-sm bg-[#dc2626] shrink-0" />
+                  High
+                </span>
+                <span className="text-[10px] tabular-nums text-gray-400">~{q(0.65)}°C</span>
               </div>
-              <div className="flex items-center gap-2.5 text-xs">
-                <div className="h-2.5 w-5 rounded-sm bg-[#7f1d1d] shrink-0" />
-                <span className="text-gray-300">Extreme (≥44°C)</span>
+              <div className="flex items-center justify-between gap-2 text-xs">
+                <span className="flex items-center gap-2 text-gray-300">
+                  <span className="h-2.5 w-5 rounded-sm bg-[#7f1d1d] shrink-0" />
+                  Extreme
+                </span>
+                <span className="text-[10px] tabular-nums text-gray-400">≥{q(0.75)}°C</span>
               </div>
+              <p className="border-t border-white/[0.06] pt-1.5 text-[10px] text-gray-500">
+                Scaled to {selectedCity.name} on selected date (44°C+ always dark red)
+              </p>
             </div>
           </div>
 

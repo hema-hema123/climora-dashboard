@@ -22,6 +22,7 @@ import {
   INDIAN_CITIES,
   seededRandom,
 } from '../lib/data';
+import { getRelativeHeatColor } from '../lib/utils';
 
 describe('Climora Core Computational Routines (Table 6.4)', () => {
   // UT-01: fetchNASATemperatureData returns valid TemperatureData objects
@@ -374,5 +375,17 @@ describe('Live Weather & Anchored Heat Zones', () => {
     } finally {
       globalThis.fetch = originalFetch;
     }
+  });
+
+  it('getRelativeHeatColor preserves exact 4-color gradient across cool and hot days', () => {
+    // Cool December day in Bengaluru (21.5 - 24.7°C) still shows full gradient
+    expect(getRelativeHeatColor(21.5, 21.5, 24.7)).toBe('#22c55e');
+    expect(getRelativeHeatColor(22.5, 21.5, 24.7)).toBe('#f97316');
+    expect(getRelativeHeatColor(23.5, 21.5, 24.7)).toBe('#dc2626');
+    expect(getRelativeHeatColor(24.7, 21.5, 24.7)).toBe('#7f1d1d');
+
+    // Extreme summer day always honors absolute dark red / red thresholds
+    expect(getRelativeHeatColor(44.5, 44.0, 45.0)).toBe('#7f1d1d');
+    expect(getRelativeHeatColor(41.0, 40.5, 42.0)).toBe('#dc2626');
   });
 });

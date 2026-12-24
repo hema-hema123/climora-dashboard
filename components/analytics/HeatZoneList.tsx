@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useLiveCityWeather } from '@/hooks/useClimateData';
 import { generateHeatZones } from '@/lib/data';
 import { useDashboardStore } from '@/lib/store';
-import { formatTemperature } from '@/lib/utils';
+import { formatTemperature, getRelativeHeatColor } from '@/lib/utils';
 
 export function HeatZoneList() {
   const {
@@ -30,6 +30,12 @@ export function HeatZoneList() {
       liveWeather?.maxTemp,
     ).slice(0, 5);
   }, [selectedCity, selectedDate, liveWeather?.urbanTemp, liveWeather?.maxTemp]);
+
+  const tempRange = useMemo(() => {
+    if (zones.length === 0) return { min: 20, max: 30 };
+    const temps = zones.map((z) => z.avgTemperature);
+    return { min: Math.min(...temps), max: Math.max(...temps) };
+  }, [zones]);
 
   // Calculate the center of a polygon from its coordinates
   const calculatePolygonCenter = (coordinates: [number, number][]): [number, number] => {
@@ -86,7 +92,17 @@ export function HeatZoneList() {
                   </p>
                 </div>
                 <div className="text-right shrink-0">
-                  <p className="text-xs font-bold tabular-nums text-white">
+                  <p className="flex items-center justify-end gap-1.5 text-xs font-bold tabular-nums text-white">
+                    <span
+                      className="h-2 w-2 rounded-full shrink-0"
+                      style={{
+                        backgroundColor: getRelativeHeatColor(
+                          zone.avgTemperature,
+                          tempRange.min,
+                          tempRange.max,
+                        ),
+                      }}
+                    />
                     {formatTemperature(zone.avgTemperature)}
                   </p>
                   <Badge

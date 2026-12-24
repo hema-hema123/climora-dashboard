@@ -21,7 +21,11 @@ import {
   generateVegetationAreas,
 } from '@/lib/data';
 import { useDashboardStore } from '@/lib/store';
-import { getHeatSeverityColor, getInfrastructureIcon, getPriorityColor } from '@/lib/utils';
+import {
+  getInfrastructureIcon,
+  getPriorityColor,
+  getRelativeHeatColor,
+} from '@/lib/utils';
 
 const DEFAULT_MAPBOX_TOKEN =
   typeof atob !== 'undefined'
@@ -157,6 +161,18 @@ export function HeatMap() {
     );
   }, [selectedCity, selectedDate, liveWeather?.urbanTemp, liveWeather?.maxTemp]);
 
+  const zoneTempRange = useMemo(() => {
+    if (heatZones.length === 0) return { min: 20, max: 30 };
+    const temps = heatZones.map((z) => z.avgTemperature);
+    return { min: Math.min(...temps), max: Math.max(...temps) };
+  }, [heatZones]);
+
+  const gridTempRange = useMemo(() => {
+    if (!liveHeatGrid || liveHeatGrid.length === 0) return { min: 20, max: 30 };
+    const temps = liveHeatGrid.map((p) => p.temperature);
+    return { min: Math.min(...temps), max: Math.max(...temps) };
+  }, [liveHeatGrid]);
+
   const recommendations = useMemo(() => {
     return generateRecommendations(selectedCity, selectedDate);
   }, [selectedCity, selectedDate]);
@@ -218,60 +234,51 @@ export function HeatMap() {
 
         {/* Heat layer: Heat zones (polygons) */}
         {activeLayers.includes('heat') &&
-          heatZones.map((zone) => (
-            <Polygon
-              key={zone.id}
-              positions={zone.coordinates}
-              pathOptions={{
-                fillColor:
-                  zone.severity === 'extreme'
-                    ? '#7f1d1d'
-                    : zone.severity === 'high'
-                      ? '#dc2626'
-                      : zone.severity === 'moderate'
-                        ? '#f97316'
-                        : '#22c55e',
-                fillOpacity: 0.35,
-                color:
-                  zone.id === selectedHeatZone?.id
-                    ? '#10b981'
-                    : zone.severity === 'extreme'
-                      ? '#7f1d1d'
-                      : zone.severity === 'high'
-                        ? '#dc2626'
-                        : zone.severity === 'moderate'
-                          ? '#f97316'
-                          : '#22c55e',
-                weight: zone.id === selectedHeatZone?.id ? 4 : 2,
-              }}
-              eventHandlers={{
-                click: () => {
-                  setSelectedHeatZone(zone);
-                  showToast(`📍 Selected ${zone.name} heat zone (${zone.avgTemperature.toFixed(1)}°C)`, 'info');
-                },
-              }}
-            >
-              <LeafletTooltip direction="top" sticky>
-                <div className="space-y-0.5">
-                  <p className="font-semibold text-white">{zone.name}</p>
-                  <p className="text-[10px] text-gray-300 capitalize">
-                    {zone.avgTemperature.toFixed(1)}°C · {zone.severity} · V:{zone.vulnerabilityScore.toFixed(0)}
-                  </p>
-                </div>
-              </LeafletTooltip>
-              <Popup>
-                <div className="text-sm p-1">
-                  <p className="font-bold text-base mb-1 text-gray-900">{zone.name}</p>
-                  <p className="text-xs text-gray-600">
-                    Severity: <span className="font-semibold capitalize text-red-600">{zone.severity}</span>
-                  </p>
-                  <p className="text-xs text-gray-700">Mean Temp: <strong>{zone.avgTemperature.toFixed(1)}°C</strong></p>
-                  <p className="text-xs text-gray-700">Peak Temp: <strong>{zone.maxTemperature.toFixed(1)}°C</strong></p>
-                  <p className="text-xs text-gray-700">Vulnerability Index: <strong>{zone.vulnerabilityScore.toFixed(0)}/100</strong></p>
-                </div>
-              </Popup>
-            </Polygon>
-          ))}
+          heatZones.map((zone) => {
+            const zoneColor = getRelativeHeatColor(
+              zone.avgTemperature,
+              zoneTempRange.min,
+              zoneTempRange.max,
+            );
+            return (
+              <Polygon
+                key={zone.id}
+                positions={zone.coordinates}
+                pathOptions={{
+                  fillColor: zoneColor,
+                  fillOpacity: 0.42,
+                  color: zone.id === selectedHeatZone?.id ? '#10b981' : zoneColor,
+                  weight: zone.id === selectedHeatZone?.id ? 4 : 2,
+                }}
+                eventHandlers={{
+                  click: () => {
+                    setSelectedHeatZone(zone);
+                    showToast(`📍 Selected ${zone.name} heat zone (${zone.avgTemperature.toFixed(1)}°C)`, 'info');
+                  },
+                }}
+              >
+                <LeafletTooltip direction="top" sticky>
+                  <div className="space-y-0.5">
+                    <p className="font-semibold text-white">{zone.name}</p>
+                    <p className="text-[10px] text-gray-300 capitalize">
+                      {zone.avgTemperature.toFixed(1)}°C · {zone.severity} · V:{zone.vulnerabilityScore.toFixed(0)}
+                    </p>
+                  </div>
+                </LeafletTooltip>
+                <Popup>
+                  <div className="text-sm p-1">
+                    <p className="font-bold text-base mb-1 text-gray-900">{zone.name}</p>
+                    <p className="text-xs text-gray-600">
+                      Severity: <span className="font-semibold capitalize" style={{ color: zoneColor }}>{zone.severity}</span>
+                    </p>
+                    <p className="text-xs text-gray-700">Mean Temp: <strong>{zone.avgTemperature.toFixed(1)}°C</strong></p>
+                    <p className="text-xs text-gray-700">Peak Temp: <strong>{zone.maxTemperature.toFixed(1)}°C</strong></p>
+                    <p className="text-xs text-gray-700">Vulnerability Index: <strong>{zone.vulnerabilityScore.toFixed(0)}/100</strong></p>
+                  </div>
+                </Popup>
+              </Polygon>
+            );
+          })}
 
         {/* Open-Meteo 5x5 Live / Selected-Date Heat Grid Layer */}
         {activeLayers.includes('heat') &&
@@ -282,8 +289,12 @@ export function HeatMap() {
               center={[point.lat, point.lng]}
               radius={14}
               pathOptions={{
-                fillColor: getHeatSeverityColor(point.temperature),
-                fillOpacity: 0.48,
+                fillColor: getRelativeHeatColor(
+                  point.temperature,
+                  gridTempRange.min,
+                  gridTempRange.max,
+                ),
+                fillOpacity: 0.52,
                 color: '#ffffff',
                 weight: 1,
                 opacity: 0.7,

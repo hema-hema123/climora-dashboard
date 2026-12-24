@@ -43,6 +43,30 @@ export function getHeatSeverityColor(temperature: number): string {
   return '#22c55e'; // low - green
 }
 
+/**
+ * Maps a zone/grid temperature onto the same 4-color heat gradient
+ * (#22c55e green -> #f97316 orange -> #dc2626 red -> #7f1d1d dark red)
+ * relative to the selected city and date's temperature range, while still
+ * honoring extreme absolute heat thresholds (>=44°C dark red, >=40°C red).
+ */
+export function getRelativeHeatColor(
+  temperature: number,
+  minTemp: number,
+  maxTemp: number,
+): string {
+  if (temperature >= 44) return '#7f1d1d';
+  if (temperature >= 40) return '#dc2626';
+  const span = maxTemp - minTemp;
+  if (!Number.isFinite(span) || span <= 0.1) {
+    return getHeatSeverityColor(temperature);
+  }
+  const ratio = Math.max(0, Math.min(1, (temperature - minTemp) / span));
+  if (ratio >= 0.75) return '#7f1d1d'; // hottest zone on this date - dark red
+  if (ratio >= 0.5) return '#dc2626'; // high relative heat - red
+  if (ratio >= 0.25) return '#f97316'; // moderate relative heat - orange
+  return '#22c55e'; // coolest zone on this date - green
+}
+
 export function getHeatSeverityLabel(temperature: number): string {
   if (temperature >= 44) return 'Extreme';
   if (temperature >= 40) return 'High';

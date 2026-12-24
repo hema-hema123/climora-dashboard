@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
 import { useLiveCityWeather } from '@/hooks/useClimateData';
 import { generateHeatZones, generateRecommendations } from '@/lib/data';
+import { getRelativeHeatColor } from '@/lib/utils';
 import { useDashboardStore } from '@/lib/store';
 import { getPriorityColor } from '@/lib/utils';
 
@@ -189,8 +190,11 @@ export function MapboxMap() {
     return generateRecommendations(selectedCity, selectedDate);
   }, [selectedCity, selectedDate]);
 
-  // Create GeoJSON for all heat zones
+  // Create GeoJSON for all heat zones with date-relative 4-color gradient
   const heatZonesGeoJSON = useMemo(() => {
+    const temps = heatZones.map((z) => z.avgTemperature);
+    const minTemp = temps.length > 0 ? Math.min(...temps) : 20;
+    const maxTemp = temps.length > 0 ? Math.max(...temps) : 30;
     return {
       type: 'FeatureCollection' as const,
       features: heatZones.map((zone) => ({
@@ -205,6 +209,7 @@ export function MapboxMap() {
           severity: zone.severity,
           avgTemperature: zone.avgTemperature,
           maxTemperature: zone.maxTemperature,
+          color: getRelativeHeatColor(zone.avgTemperature, minTemp, maxTemp),
         },
       })),
     };
@@ -240,18 +245,8 @@ export function MapboxMap() {
       type: 'fill',
       source: sourceId,
       paint: {
-        'fill-color': [
-          'match',
-          ['get', 'severity'],
-          'extreme',
-          '#7f1d1d',
-          'high',
-          '#dc2626',
-          'moderate',
-          '#f97316',
-          '#22c55e',
-        ],
-        'fill-opacity': 0.3,
+        'fill-color': ['get', 'color'],
+        'fill-opacity': 0.38,
       },
     });
 
@@ -260,17 +255,7 @@ export function MapboxMap() {
       type: 'line',
       source: sourceId,
       paint: {
-        'line-color': [
-          'match',
-          ['get', 'severity'],
-          'extreme',
-          '#7f1d1d',
-          'high',
-          '#dc2626',
-          'moderate',
-          '#f97316',
-          '#22c55e',
-        ],
+        'line-color': ['get', 'color'],
         'line-width': 2,
       },
     });
