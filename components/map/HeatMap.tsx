@@ -12,7 +12,7 @@ import {
   Tooltip as LeafletTooltip,
   useMap,
 } from 'react-leaflet';
-import { useNASAHeatGrid } from '@/hooks/useClimateData';
+import { useLiveCityWeather, useLiveHeatGrid } from '@/hooks/useClimateData';
 import {
   generateHeatZones,
   generateInfrastructurePoints,
@@ -104,7 +104,12 @@ export function HeatMap() {
   const [mapStyle, setMapStyle] = useState<'clean' | 'dark' | 'satellite' | 'osm'>('clean');
   const [showNasaGrid, setShowNasaGrid] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
-  const { data: nasaHeatGrid, isFetching: isGridFetching } = useNASAHeatGrid(
+  const {
+    data: liveWeather,
+    isLoading: isLiveLoading,
+    isError: isLiveError,
+  } = useLiveCityWeather(selectedCity, selectedDate);
+  const { data: liveHeatGrid, isFetching: isGridFetching } = useLiveHeatGrid(
     selectedCity,
     selectedDate,
     5,
@@ -144,8 +149,13 @@ export function HeatMap() {
   }, []);
 
   const heatZones = useMemo(() => {
-    return generateHeatZones(selectedCity, selectedDate);
-  }, [selectedCity, selectedDate]);
+    return generateHeatZones(
+      selectedCity,
+      selectedDate,
+      liveWeather?.urbanTemp,
+      liveWeather?.maxTemp,
+    );
+  }, [selectedCity, selectedDate, liveWeather?.urbanTemp, liveWeather?.maxTemp]);
 
   const recommendations = useMemo(() => {
     return generateRecommendations(selectedCity, selectedDate);
@@ -160,8 +170,8 @@ export function HeatMap() {
   }, [selectedCity]);
 
   const sensorLocations = useMemo(() => {
-    return generateSensorLocations(selectedCity);
-  }, [selectedCity]);
+    return generateSensorLocations(selectedCity, liveWeather?.urbanTemp);
+  }, [selectedCity, liveWeather?.urbanTemp]);
 
   if (!isMounted) {
     return (
@@ -263,28 +273,39 @@ export function HeatMap() {
             </Polygon>
           ))}
 
-        {/* NASA POWER 5x5 Heat Grid Layer (Algorithm 3 / IT-03) */}
+        {/* Open-Meteo 5x5 Live / Selected-Date Heat Grid Layer */}
         {activeLayers.includes('heat') &&
           showNasaGrid &&
-          nasaHeatGrid?.map((point, idx) => (
+          liveHeatGrid?.map((point, idx) => (
             <CircleMarker
-              key={`nasa-grid-${idx}`}
+              key={`live-grid-${idx}`}
               center={[point.lat, point.lng]}
               radius={14}
               pathOptions={{
                 fillColor: getHeatSeverityColor(point.temperature),
-                fillOpacity: 0.45,
+                fillOpacity: 0.48,
                 color: '#ffffff',
                 weight: 1,
-                opacity: 0.6,
+                opacity: 0.7,
               }}
             >
+              <LeafletTooltip direction="top" offset={[0, -6]}>
+                <span>
+                  {point.temperature.toFixed(1)}°C ({point.mode})
+                </span>
+              </LeafletTooltip>
               <Popup>
                 <div className="text-xs p-1">
-                  <p className="font-bold text-gray-900">NASA POWER Grid Point #{idx + 1}</p>
+                  <p className="font-bold text-gray-900">Open-Meteo Grid Point #{idx + 1}</p>
                   <p className="text-gray-700">Lat/Lng: {point.lat.toFixed(3)}, {point.lng.toFixed(3)}</p>
-                  <p className="text-gray-700">T2M Air Temp: <strong>{point.temperature.toFixed(1)}°C</strong></p>
-                  <p className="text-gray-700">Surface Est.: <strong>{point.surfaceTemperature.toFixed(1)}°C</strong></p>
+                  <p className="text-gray-700">
+                    {point.mode === 'live' ? 'Current Air Temp' : 'Date Mean Temp'}:{' '}
+                    <strong>{point.temperature.toFixed(1)}°C</strong>
+                  </p>
+                  <p className="text-gray-700">
+                    Daily High / Low: <strong>{point.maxTemperature.toFixed(1)}°C</strong> /{' '}
+                    <strong>{point.minTemperature.toFixed(1)}°C</strong>
+                  </p>
                 </div>
               </Popup>
             </CircleMarker>
@@ -475,8 +496,8 @@ export function HeatMap() {
             setShowNasaGrid(next);
             showToast(
               next
-                ? 'NASA POWER 5×5 heat grid overlay enabled'
-                : 'NASA POWER 5×5 heat grid overlay hidden',
+                ? `Live 5×5 Open-Meteo heat grid enabled for ${selectedCity.name}`
+                : '5×5 heat grid overlay hidden',
               'info',
             );
           }}
@@ -485,7 +506,7 @@ export function HeatMap() {
               ? 'bg-amber-500 text-gray-950 font-semibold'
               : 'text-gray-300 hover:text-white hover:bg-white/[0.06]'
           }`}
-          title="Toggle live 5×5 NASA POWER temperature grid"
+          title="Toggle 5×5 Open-Meteo temperature grid for selected date"
         >
           {isGridFetching && showNasaGrid ? 'Grid…' : '5×5 Grid'}
         </button>
@@ -510,9 +531,20 @@ export function HeatMap() {
             <p className="text-xs font-semibold text-white">
               {selectedCity.name}, {selectedCity.province}
             </p>
+            {liveWeather && (
+              <span className="rounded-md bg-emerald-500/20 px-1.5 py-0.5 text-[11px] font-bold tabular-nums text-emerald-300 border border-emerald-500/30">
+                {liveWeather.urbanTemp.toFixed(1)}°C
+              </span>
+            )}
           </div>
           <p className="text-[10px] text-gray-400 mt-0.5 pl-4">
-            Pop. {selectedCity.population.toLocaleString('en-IN')} · {tileLayerConfig.name}
+            {liveWeather
+              ? `${liveWeather.mode === 'live' ? 'Live today' : liveWeather.observedAt} · H:${liveWeather.maxTemp.toFixed(0)}° L:${liveWeather.minTemp.toFixed(0)}° · Open-Meteo`
+              : isLiveLoading
+                ? 'Syncing live weather from Open-Meteo…'
+                : isLiveError
+                  ? 'Live weather unavailable · showing seasonal estimate'
+                  : `Pop. ${selectedCity.population.toLocaleString('en-IN')} · ${tileLayerConfig.name}`}
           </p>
         </div>
       </div>

@@ -2,6 +2,7 @@
 
 import { AlertTriangle, CheckCircle2, Info, X } from 'lucide-react';
 import { usePathname } from 'next/navigation';
+import { GlobalAiWidget } from '@/components/ai/GlobalAiWidget';
 import { useDashboardStore } from '@/lib/store';
 import { cn } from '@/lib/utils';
 import { Header } from './Header';
@@ -62,6 +63,8 @@ export function DashboardShell({ children }: DashboardShellProps) {
           {children}
         </main>
       )}
+
+      <GlobalAiWidget />
     </div>
   );
 }

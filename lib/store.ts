@@ -60,6 +60,10 @@ interface DashboardStore {
   userRole: UserRole;
   setUserRole: (role: UserRole) => void;
 
+  // Global AI assistant panel
+  aiPanelOpen: boolean;
+  setAiPanelOpen: (open: boolean) => void;
+
   // Optimistic Global Toast Notification
   activeToast: { id: string; message: string; type: 'success' | 'info' | 'warning' } | null;
   showToast: (message: string, type?: 'success' | 'info' | 'warning') => void;
@@ -143,6 +147,10 @@ export const useDashboardStore = create<DashboardStore>((set) => {
     // Active dashboard view (default: municipal urban planner view)
     userRole: 'government',
     setUserRole: (role) => set({ userRole: role }),
+
+    // Global AI assistant panel
+    aiPanelOpen: false,
+    setAiPanelOpen: (open) => set({ aiPanelOpen: open }),
 
     // Optimistic Global Toast Notification
     activeToast: null,

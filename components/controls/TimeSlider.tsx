@@ -87,11 +87,20 @@ export function TimeSlider() {
 
     const monthIndex = Math.round((newValue / 100) * 11);
     const clampedIndex = Math.min(11, Math.max(0, monthIndex));
-    const newDate = startOfMonth(addMonths(dateRange.start, clampedIndex));
+    // Sliding to the current (rightmost) month restores live today's weather
+    const newDate =
+      clampedIndex === 11
+        ? new Date()
+        : startOfMonth(addMonths(dateRange.start, clampedIndex));
 
     if (!Number.isNaN(newDate.getTime())) {
       setSelectedDate(newDate);
     }
+  };
+
+  const handleResetToToday = () => {
+    setSelectedDate(new Date());
+    setTimeSliderValue(100);
   };
 
   const handleDatePickerChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -108,21 +117,37 @@ export function TimeSlider() {
       ? format(selectedDate, 'yyyy-MM-dd')
       : format(new Date(), 'yyyy-MM-dd');
 
+  const todayStr = format(new Date(), 'yyyy-MM-dd');
+  const isTodaySelected = formattedInputDate === todayStr;
+
   return (
     <div className="rounded-xl border border-white/[0.08] bg-[#0f161d] px-4 py-2.5">
       <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
         <div className="flex items-center gap-2">
           <Calendar className="h-3.5 w-3.5 text-emerald-400" />
           <span className="text-xs font-medium text-gray-300">Time Period</span>
-          <span className="text-xs font-semibold text-emerald-400">{currentMonth}</span>
+          <span className="text-xs font-semibold text-emerald-400">
+            {isTodaySelected ? `Live · ${formattedInputDate}` : currentMonth}
+          </span>
         </div>
-        <input
-          type="date"
-          aria-label="Select date for heat zone analysis"
-          value={formattedInputDate}
-          onChange={handleDatePickerChange}
-          className="rounded-md border border-white/[0.12] bg-[#0b1016] px-2 py-0.5 text-[11px] text-gray-200 focus:outline-none focus:ring-1 focus:ring-emerald-500 [color-scheme:dark]"
-        />
+        <div className="flex items-center gap-1.5">
+          {!isTodaySelected && (
+            <button
+              type="button"
+              onClick={handleResetToToday}
+              className="rounded-md border border-emerald-500/40 bg-emerald-500/15 px-2 py-0.5 text-[11px] font-semibold text-emerald-300 hover:bg-emerald-500/25 transition-colors cursor-pointer"
+            >
+              Today
+            </button>
+          )}
+          <input
+            type="date"
+            aria-label="Select date for heat zone analysis"
+            value={formattedInputDate}
+            onChange={handleDatePickerChange}
+            className="rounded-md border border-white/[0.12] bg-[#0b1016] px-2 py-0.5 text-[11px] text-gray-200 focus:outline-none focus:ring-1 focus:ring-emerald-500 [color-scheme:dark]"
+          />
+        </div>
       </div>
 
       <div className="flex items-center gap-3">

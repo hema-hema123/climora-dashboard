@@ -14,9 +14,11 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { useState } from 'react';
+import { AiInsightsPanel } from '@/components/ai/AiInsightsPanel';
 import { DashboardShell } from '@/components/layout/DashboardShell';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { useLiveCityWeather } from '@/hooks/useClimateData';
 import { generateCityStats, generateHeatZones, generateRecommendations } from '@/lib/data';
 import { captureMapSnapshot } from '@/lib/snapshot';
 import { useDashboardStore } from '@/lib/store';
@@ -25,8 +27,22 @@ export default function ReportsPage() {
   const { selectedCity, selectedDate, userRole, showToast } = useDashboardStore();
   const [downloadingFormat, setDownloadingFormat] = useState<string | null>(null);
 
-  const stats = generateCityStats(selectedCity);
-  const zones = generateHeatZones(selectedCity, selectedDate);
+  const { data: liveWeather } = useLiveCityWeather(selectedCity, selectedDate);
+  const baseStats = generateCityStats(selectedCity);
+  const stats = liveWeather
+    ? {
+        ...baseStats,
+        avgUrbanTemp: liveWeather.urbanTemp,
+        avgRuralTemp: liveWeather.ruralTemp,
+        heatIslandIntensity: liveWeather.heatIslandIntensity,
+      }
+    : baseStats;
+  const zones = generateHeatZones(
+    selectedCity,
+    selectedDate,
+    liveWeather?.urbanTemp,
+    liveWeather?.maxTemp,
+  );
   const recommendations = generateRecommendations(selectedCity, selectedDate);
 
   const isGovernment = userRole === 'government';
@@ -193,6 +209,16 @@ export default function ReportsPage() {
               <span className="text-xl font-bold text-purple-400 print:text-black">{(stats.vulnerablePopulation / 100000).toFixed(2)} Lakh</span>
             </div>
           </div>
+
+          {/* AI-Assisted Policy Brief */}
+          <AiInsightsPanel
+            city={selectedCity}
+            stats={stats}
+            heatZones={zones}
+            recommendations={recommendations}
+            mode="report"
+            variant="report"
+          />
 
           {/* Section: Priority Ward Vulnerability Ranking */}
           <div className="space-y-3 pt-3">

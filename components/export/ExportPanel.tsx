@@ -4,6 +4,7 @@ import { Check, Download, FileImage, FileSpreadsheet, FileText, Printer } from '
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { useLiveCityWeather } from '@/hooks/useClimateData';
 import { generateCityStats, generateHeatZones, generateRecommendations } from '@/lib/data';
 import { captureMapSnapshot } from '@/lib/snapshot';
 import { useDashboardStore } from '@/lib/store';
@@ -12,6 +13,7 @@ type ExportFormat = 'png' | 'csv' | 'json' | 'pdf';
 
 export function ExportPanel() {
   const { selectedCity, selectedDate, showToast } = useDashboardStore();
+  const { data: liveWeather } = useLiveCityWeather(selectedCity, selectedDate);
   const [exporting, setExporting] = useState<ExportFormat | null>(null);
   const [exported, setExported] = useState<ExportFormat | null>(null);
 
@@ -22,8 +24,21 @@ export function ExportPanel() {
     // Simulate export delay
     await new Promise((resolve) => setTimeout(resolve, 600));
 
-    const stats = generateCityStats(selectedCity);
-    const zones = generateHeatZones(selectedCity, selectedDate);
+    const baseStats = generateCityStats(selectedCity);
+    const stats = liveWeather
+      ? {
+          ...baseStats,
+          avgUrbanTemp: liveWeather.urbanTemp,
+          avgRuralTemp: liveWeather.ruralTemp,
+          heatIslandIntensity: liveWeather.heatIslandIntensity,
+        }
+      : baseStats;
+    const zones = generateHeatZones(
+      selectedCity,
+      selectedDate,
+      liveWeather?.urbanTemp,
+      liveWeather?.maxTemp,
+    );
     const recommendations = generateRecommendations(selectedCity, selectedDate);
 
     if (format === 'csv') {

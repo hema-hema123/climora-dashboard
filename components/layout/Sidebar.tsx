@@ -15,7 +15,7 @@ import {
 import { useMemo } from 'react';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { useHeatIslandComparison } from '@/hooks/useClimateData';
+import { useHeatIslandComparison, useLiveCityWeather } from '@/hooks/useClimateData';
 import { generateCityStats, generateSensorLocations } from '@/lib/data';
 import { useDashboardStore } from '@/lib/store';
 import { cn } from '@/lib/utils';
@@ -81,10 +81,17 @@ export function Sidebar() {
     enable3D,
     setEnable3D,
   } = useDashboardStore();
+  const { data: liveWeather } = useLiveCityWeather(selectedCity);
   const { data: heatIslandData } = useHeatIslandComparison(selectedCity);
   const cityStats = useMemo(() => generateCityStats(selectedCity), [selectedCity]);
-  const sensorCount = useMemo(() => generateSensorLocations(selectedCity).length, [selectedCity]);
-  const uhiValue = heatIslandData?.heatIslandIntensity ?? cityStats.heatIslandIntensity;
+  const sensorCount = useMemo(
+    () => generateSensorLocations(selectedCity, liveWeather?.urbanTemp).length,
+    [selectedCity, liveWeather?.urbanTemp],
+  );
+  const uhiValue =
+    liveWeather?.heatIslandIntensity ??
+    heatIslandData?.heatIslandIntensity ??
+    cityStats.heatIslandIntensity;
 
   return (
     <>

@@ -26,6 +26,7 @@ import { TemperatureChart } from '@/components/analytics/TemperatureChart';
 import { DashboardShell } from '@/components/layout/DashboardShell';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { useLiveCityWeather } from '@/hooks/useClimateData';
 import { generateCityStats, generateHeatZones, INDIAN_CITIES } from '@/lib/data';
 import { useDashboardStore } from '@/lib/store';
 
@@ -34,8 +35,22 @@ export default function AnalyticsPage() {
   const { selectedCity, selectedDate, userRole, showToast } = useDashboardStore();
   const [selectedTimeframe, setSelectedTimeframe] = useState<'30days' | 'seasonal' | 'annual'>('30days');
 
-  const stats = generateCityStats(selectedCity);
-  const heatZones = generateHeatZones(selectedCity, selectedDate);
+  const { data: liveWeather } = useLiveCityWeather(selectedCity, selectedDate);
+  const baseStats = generateCityStats(selectedCity);
+  const stats = liveWeather
+    ? {
+        ...baseStats,
+        avgUrbanTemp: liveWeather.urbanTemp,
+        avgRuralTemp: liveWeather.ruralTemp,
+        heatIslandIntensity: liveWeather.heatIslandIntensity,
+      }
+    : baseStats;
+  const heatZones = generateHeatZones(
+    selectedCity,
+    selectedDate,
+    liveWeather?.urbanTemp,
+    liveWeather?.maxTemp,
+  );
 
   const isGovernment = userRole === 'government';
 

@@ -4,14 +4,20 @@ import { Flame, Leaf, Loader2, ThermometerSun, TrendingUp, Users } from 'lucide-
 import { useMemo } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { useHeatIslandComparison } from '@/hooks/useClimateData';
+import { useHeatIslandComparison, useLiveCityWeather } from '@/hooks/useClimateData';
 import { generateCityStats, generateRecommendations } from '@/lib/data';
 import { useDashboardStore } from '@/lib/store';
 import { formatNumber, formatTemperature, formatTemperatureDifference } from '@/lib/utils';
 
 export function StatsCards() {
   const { selectedCity, selectedDate, implementedRecommendations, userRole } = useDashboardStore();
-  const { data: heatIslandData, isLoading } = useHeatIslandComparison(selectedCity);
+  const {
+    data: liveWeather,
+    isLoading: liveLoading,
+    isError: liveError,
+  } = useLiveCityWeather(selectedCity, selectedDate);
+  const { data: heatIslandData, isLoading: nasaLoading } = useHeatIslandComparison(selectedCity);
+  const isLoading = liveLoading && nasaLoading;
 
   // Get stable recommendations (memoized by city and date)
   const allRecommendations = useMemo(() => {
@@ -30,13 +36,34 @@ export function StatsCards() {
   }, [selectedCity, implementedRecs]);
 
   const stats = {
-    avgUrbanTemp: heatIslandData?.urbanAvg ?? mockStats.avgUrbanTemp,
-    avgRuralTemp: heatIslandData?.ruralAvg ?? mockStats.avgRuralTemp,
-    heatIslandIntensity: heatIslandData?.heatIslandIntensity ?? mockStats.heatIslandIntensity,
+    avgUrbanTemp: liveWeather?.urbanTemp ?? heatIslandData?.urbanAvg ?? mockStats.avgUrbanTemp,
+    avgRuralTemp: liveWeather?.ruralTemp ?? heatIslandData?.ruralAvg ?? mockStats.avgRuralTemp,
+    heatIslandIntensity:
+      liveWeather?.heatIslandIntensity ??
+      heatIslandData?.heatIslandIntensity ??
+      mockStats.heatIslandIntensity,
     hotspotCount: mockStats.hotspotCount,
     greenCoverage: mockStats.greenCoverage,
     vulnerablePopulation: mockStats.vulnerablePopulation,
   };
+
+  const tempSourceLabel = liveWeather
+    ? liveWeather.mode === 'live'
+      ? `Live today · H:${liveWeather.maxTemp.toFixed(0)}° L:${liveWeather.minTemp.toFixed(0)}°`
+      : `${liveWeather.mode === 'historical' ? 'Daily avg' : 'Forecast'} (${liveWeather.observedAt})`
+    : isLoading
+      ? 'Syncing live weather...'
+      : heatIslandData
+        ? '30-day avg (NASA POWER)'
+        : liveError
+          ? 'Offline seasonal estimate'
+          : '30-day avg (NASA POWER)';
+
+  const ruralSourceLabel = liveWeather
+    ? liveWeather.mode === 'live'
+      ? 'Live rural ref. (~50 km N)'
+      : `Rural ref. (${liveWeather.observedAt})`
+    : 'Surrounding rural baseline';
 
   // If citizen, display 3 ultra-simple, user-friendly indicators instead of complex science telemetry
   const citizenCards = [
@@ -91,12 +118,18 @@ export function StatsCards() {
       icon: <ThermometerSun className="h-5 w-5" />,
       color: 'text-red-500',
       bgColor: 'bg-red-50 dark:bg-red-950',
-      description: isLoading ? 'Live baseline (syncing NASA...)' : '30-day avg (NASA POWER)',
+      description: tempSourceLabel,
       isLoading: false,
       tooltip: {
-        source: 'NASA POWER API (T2M parameter - temperature at 2 meters)',
+        source: liveWeather
+          ? 'Open-Meteo real-time 2m air temperature (no API key)'
+          : 'NASA POWER API (T2M parameter - temperature at 2 meters)',
         location: 'City center coordinates',
-        calculation: '30-day average of daily temperature readings',
+        calculation: liveWeather
+          ? liveWeather.mode === 'live'
+            ? `Current observed temperature${liveWeather.apparentTemp !== null ? ` (feels like ${liveWeather.apparentTemp.toFixed(1)}°C)` : ''}${liveWeather.humidity !== null ? `, humidity ${liveWeather.humidity}%` : ''}`
+            : `Selected date daily mean (${liveWeather.observedAt})`
+          : '30-day average of daily temperature readings',
       },
     },
     {
@@ -105,12 +138,16 @@ export function StatsCards() {
       icon: <Leaf className="h-5 w-5" />,
       color: 'text-green-500',
       bgColor: 'bg-green-50 dark:bg-green-950',
-      description: isLoading ? 'Baseline satellite estimate' : 'Surrounding rural baseline',
+      description: ruralSourceLabel,
       isLoading: false,
       tooltip: {
-        source: 'NASA POWER API (T2M parameter)',
+        source: liveWeather
+          ? 'Open-Meteo 2m air temperature'
+          : 'NASA POWER API (T2M parameter)',
         location: 'Point approximately 50km north of city center',
-        calculation: '30-day average of daily temperature readings',
+        calculation: liveWeather
+          ? 'Live rural reference temperature for UHI differential'
+          : '30-day average of daily temperature readings',
       },
     },
     {

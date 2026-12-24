@@ -682,15 +682,41 @@ export function calculateUHIIntensity(
   return Math.round((urbanAvg - ruralAvg) * 10) / 10;
 }
 
+// Compute realistic seasonal baseline temperature (°C) when live weather is unavailable
+export function getSeasonalBaselineTemp(city: City, date: Date = new Date()): number {
+  const month = date.getMonth(); // 0-11
+  const latFactor = Math.max(-4, Math.min(4, (20 - city.coordinates[0]) * 0.35));
+  if (month === 11 || month === 0 || month === 1) {
+    // Winter (Dec-Feb)
+    return Math.round((22 + latFactor) * 10) / 10;
+  }
+  if (month >= 2 && month <= 4) {
+    // Pre-monsoon / summer (Mar-May)
+    return Math.round((33 - latFactor * 0.25) * 10) / 10;
+  }
+  if (month >= 5 && month <= 8) {
+    // Monsoon (Jun-Sep)
+    return Math.round((28.5 - latFactor * 0.2) * 10) / 10;
+  }
+  // Post-monsoon (Oct-Nov)
+  return Math.round((26.5 + latFactor * 0.3) * 10) / 10;
+}
+
 // Generate deterministic heat zones for a city (Algorithm 4)
-export function generateHeatZones(city: City, date: Date = new Date()): HeatZone[] {
+// Anchors temperatures directly to live baselineTemp when provided (e.g. from Open-Meteo).
+export function generateHeatZones(
+  city: City,
+  date: Date = new Date(),
+  baselineTemp?: number,
+  dailyMaxTemp?: number,
+): HeatZone[] {
   const random = seededRandom(city.id);
   const zones: HeatZone[] = [];
 
-  // Vary base temperature based on month (summer months are hotter)
-  const month = date.getMonth(); // 0-11 (Jan-Dec)
-  const seasonalVariation = month >= 5 && month <= 8 ? 5 : month >= 3 && month <= 9 ? 2 : -2; // Summer (Jun-Sep): +5°C, Shoulder (Apr/May/Oct): +2°C, Winter: -2°C
-  const baseTemp = 36 + random() * 10 + seasonalVariation;
+  const anchorTemp =
+    typeof baselineTemp === 'number' && Number.isFinite(baselineTemp)
+      ? baselineTemp
+      : getSeasonalBaselineTemp(city, date);
 
   const zoneNames = getHeatZoneNames(city);
 
@@ -698,14 +724,18 @@ export function generateHeatZones(city: City, date: Date = new Date()): HeatZone
     const offset = 0.02 + random() * 0.03;
     const lat = city.coordinates[0] + (random() - 0.5) * offset * 2;
     const lng = city.coordinates[1] + (random() - 0.5) * offset * 2;
-    // Add some variation per zone, but keep seasonal base
-    const temp = Math.round((baseTemp + random() * 10 - 2) * 10) / 10;
-    const maxTemp = Math.round((temp + 2 + random() * 3) * 10) / 10;
+    // Realistic urban microclimate variation around city baseline (-0.6°C to +2.8°C)
+    const microOffset = -0.6 + random() * 3.4;
+    const temp = Math.round((anchorTemp + microOffset) * 10) / 10;
+    const maxTemp =
+      typeof dailyMaxTemp === 'number' && Number.isFinite(dailyMaxTemp)
+        ? Math.round(Math.max(temp + 0.6, dailyMaxTemp + (microOffset * 0.6)) * 10) / 10
+        : Math.round((temp + 1.5 + random() * 2.0) * 10) / 10;
     const area = 0.5 + random() * 2;
     const coords = generatePolygon(lat, lng, 0.01 + random() * 0.01, random);
     // Deterministic canopy density (NDVI) & surface albedo for Equation 4.3
-    const zoneNdvi = Math.max(0.05, Math.min(0.85, 0.55 - (temp - 34) * 0.03 + (random() - 0.5) * 0.15));
-    const zoneAlbedo = Math.max(0.08, Math.min(0.45, 0.28 - (temp - 34) * 0.01 + (random() - 0.5) * 0.08));
+    const zoneNdvi = Math.max(0.05, Math.min(0.85, 0.45 - microOffset * 0.08 + (random() - 0.5) * 0.15));
+    const zoneAlbedo = Math.max(0.08, Math.min(0.45, 0.26 - microOffset * 0.03 + (random() - 0.5) * 0.08));
 
     zones.push({
       id: `zone-${city.id}-${i}`,
@@ -926,11 +956,19 @@ export function generateCityStats(
 }
 
 // Generate heat data points for the map
-export function generateHeatMapData(city: City, resolution: number = 20): HeatDataPoint[] {
+export function generateHeatMapData(
+  city: City,
+  resolution: number = 20,
+  baselineTemp?: number,
+): HeatDataPoint[] {
   const points: HeatDataPoint[] = [];
   const centerLat = city.coordinates[0];
   const centerLng = city.coordinates[1];
   const spread = 0.08; // Increased spread for better coverage
+  const anchorTemp =
+    typeof baselineTemp === 'number' && Number.isFinite(baselineTemp)
+      ? baselineTemp
+      : getSeasonalBaselineTemp(city);
 
   const landUses: HeatDataPoint['landUse'][] = [
     'residential',
@@ -964,12 +1002,12 @@ export function generateHeatMapData(city: City, resolution: number = 20): HeatDa
       // Use exponential decay for more realistic heat island effect
       const gradientFactor = Math.exp(-distFromCenter * 1.2);
 
-      // Base temperature: ~45°C in center, ~28°C at edges (Indian climate)
-      const baseTemp = 28 + gradientFactor * 18;
+      // Realistic microclimate gradient anchored to city baseline: cooler at edges, warmer at center
+      const baseTemp = anchorTemp - 1.2 + gradientFactor * 4.0;
 
       // Add natural variation (smaller range to maintain gradient)
-      const variation = (Math.random() - 0.5) * 3;
-      const finalTemp = Math.max(24, Math.min(48, baseTemp + variation));
+      const variation = (Math.random() - 0.5) * 1.4;
+      const finalTemp = Math.round((baseTemp + variation) * 10) / 10;
 
       // Surface temp is typically higher
       const surfaceTemp = finalTemp + 3 + Math.random() * 4;
@@ -1068,11 +1106,15 @@ export function generateInfrastructurePoints(city: City): InfrastructurePoint[] 
 }
 
 // Generate sensor locations for the map
-export function generateSensorLocations(city: City): SensorLocation[] {
+export function generateSensorLocations(city: City, baselineTemp?: number): SensorLocation[] {
   const random = seededRandom(`${city.id}-sensors`);
   const sensors: SensorLocation[] = [];
   const baseLat = city.coordinates[0];
   const baseLng = city.coordinates[1];
+  const anchorTemp =
+    typeof baselineTemp === 'number' && Number.isFinite(baselineTemp)
+      ? baselineTemp
+      : getSeasonalBaselineTemp(city);
 
   const names = [
     'Downtown Sensor',
@@ -1088,7 +1130,7 @@ export function generateSensorLocations(city: City): SensorLocation[] {
   for (let i = 0; i < 6; i++) {
     const lat = baseLat + (random() - 0.5) * 0.1;
     const lng = baseLng + (random() - 0.5) * 0.1;
-    const temp = 20 + random() * 12;
+    const temp = anchorTemp - 0.8 + random() * 2.4;
     const lastReading = new Date(Date.now() - random() * 3600000).toISOString();
 
     sensors.push({

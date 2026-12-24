@@ -23,10 +23,18 @@ import { useState } from 'react';
 import { DashboardShell } from '@/components/layout/DashboardShell';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { useLiveCityWeather } from '@/hooks/useClimateData';
+import { getSeasonalBaselineTemp } from '@/lib/data';
 import { useDashboardStore } from '@/lib/store';
 
 export default function CitizenPage() {
-  const { selectedCity, showToast } = useDashboardStore();
+  const { selectedCity, selectedDate, showToast } = useDashboardStore();
+  const { data: liveWeather } = useLiveCityWeather(selectedCity, selectedDate);
+  const currentTemp = liveWeather?.urbanTemp ?? getSeasonalBaselineTemp(selectedCity, selectedDate);
+  const peakTemp = liveWeather?.maxTemp ?? currentTemp + 3;
+  const exposedTemp = Math.round((peakTemp + 2.5) * 10) / 10;
+  const shadedTemp = Math.round((currentTemp - 1.5) * 10) / 10;
+  const isHeatAdvisory = peakTemp >= 36;
 
   const [reportLocation, setReportLocation] = useState('');
   const [reportType, setReportType] = useState('no_shade');
@@ -194,11 +202,19 @@ export default function CitizenPage() {
             </div>
             <div>
               <h3 className="font-bold text-white text-base">
-                Yellow Heat Advisory in Effect ({selectedCity.name})
+                {isHeatAdvisory ? 'Yellow Heat Advisory in Effect' : 'Current Weather Status'} ({selectedCity.name})
               </h3>
               <p className="text-xs text-gray-300 mt-1 leading-relaxed max-w-2xl">
-                Surface temperatures in industrial and dense residential sectors are projected to peak at{' '}
-                <strong>43.5°C</strong>. Stay hydrated, drink minimum 3 litres of water, and utilize public cooling shelters between 12:00 PM and 3:30 PM.
+                {liveWeather?.mode === 'live' ? 'Current temperature' : 'Selected date avg'}:{' '}
+                <strong>{currentTemp.toFixed(1)}°C</strong> (daily peak{' '}
+                <strong>{peakTemp.toFixed(1)}°C</strong>
+                {liveWeather?.humidity !== null && liveWeather?.humidity !== undefined
+                  ? `, humidity ${liveWeather.humidity}%`
+                  : ''}
+                ).{' '}
+                {isHeatAdvisory
+                  ? 'Stay hydrated, drink minimum 3 litres of water, and utilize public cooling shelters between 12:00 PM and 3:30 PM.'
+                  : 'Conditions are mild today; shaded corridors and water refill points remain available across the city.'}
               </p>
             </div>
           </div>
@@ -294,7 +310,7 @@ export default function CitizenPage() {
                         ☀️ Exposed Asphalt Highway
                       </span>
                       <span className="text-[10px] font-bold bg-red-500/20 text-red-300 px-2 py-0.5 rounded">
-                        Extreme 43.8°C
+                        Peak {exposedTemp.toFixed(1)}°C
                       </span>
                     </div>
                     <p className="text-xs text-white font-semibold">10 mins · 750m</p>
@@ -345,7 +361,7 @@ export default function CitizenPage() {
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
                       <div className="bg-gray-950/60 p-2 rounded-lg border border-gray-800">
                         <p className="font-bold text-emerald-400">1. Depart {routeFrom}</p>
-                        <p className="text-gray-300">Exit via Gate 3 · Enter covered pedestrian walkway (36.8°C)</p>
+                        <p className="text-gray-300">Exit via Gate 3 · Enter covered pedestrian walkway ({shadedTemp.toFixed(1)}°C)</p>
                       </div>
                       <div className="bg-gray-950/60 p-2 rounded-lg border border-gray-800">
                         <p className="font-bold text-emerald-400">2. Green Canopy Corridor</p>

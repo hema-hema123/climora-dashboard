@@ -7,8 +7,66 @@ import {
   fetchNASATemperatureData,
   formatNASADate,
 } from '@/lib/api/nasa';
+import { formatIsoDate, type LiveCityWeather, type LiveHeatGridPoint } from '@/lib/api/weather';
 import { calculateUHIIntensity } from '@/lib/data';
 import type { City, HeatDataPoint } from '@/types';
+
+/**
+ * Hook to fetch real-time current weather (for today) or selected-date daily
+ * temperature (for past/future dates) via Open-Meteo proxy (/api/weather).
+ */
+export function useLiveCityWeather(city: City, date: Date = new Date()) {
+  const dateStr = formatIsoDate(date);
+  const isToday = dateStr === formatIsoDate(new Date());
+
+  return useQuery<LiveCityWeather>({
+    queryKey: ['live-city-weather', city.id, dateStr],
+    queryFn: async () => {
+      const params = new URLSearchParams({
+        lat: String(city.coordinates[0]),
+        lng: String(city.coordinates[1]),
+        date: dateStr,
+      });
+      const response = await fetch(`/api/weather?${params.toString()}`);
+      if (!response.ok) {
+        throw new Error(`Weather endpoint error: ${response.status}`);
+      }
+      return (await response.json()) as LiveCityWeather;
+    },
+    staleTime: isToday ? 1000 * 60 * 5 : 1000 * 60 * 60 * 6,
+    retry: 1,
+  });
+}
+
+/**
+ * Hook to fetch a real 5x5 batched temperature grid from Open-Meteo for the
+ * selected city and date (works for today, recent past dates, and archive dates).
+ */
+export function useLiveHeatGrid(city: City, date: Date = new Date(), gridSize: number = 5) {
+  const dateStr = formatIsoDate(date);
+  const isToday = dateStr === formatIsoDate(new Date());
+
+  return useQuery<LiveHeatGridPoint[]>({
+    queryKey: ['live-heat-grid', city.id, dateStr, gridSize],
+    queryFn: async () => {
+      const params = new URLSearchParams({
+        type: 'grid',
+        lat: String(city.coordinates[0]),
+        lng: String(city.coordinates[1]),
+        date: dateStr,
+        gridSize: String(gridSize),
+      });
+      const response = await fetch(`/api/weather?${params.toString()}`);
+      if (!response.ok) {
+        throw new Error(`Weather grid endpoint error: ${response.status}`);
+      }
+      const data = (await response.json()) as { points?: LiveHeatGridPoint[] };
+      return data.points ?? [];
+    },
+    staleTime: isToday ? 1000 * 60 * 5 : 1000 * 60 * 60 * 6,
+    retry: 1,
+  });
+}
 
 /**
  * Hook to fetch daily temperature data from NASA POWER API

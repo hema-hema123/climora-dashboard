@@ -1,11 +1,24 @@
 import { describe, expect, it, mock } from 'bun:test';
+import {
+  buildFallbackInsights,
+  buildFallbackOptimization,
+  parseGeminiJsonResponse,
+  parseGeminiOptimizeResponse,
+  resolveGeminiEndpoint,
+} from '../lib/ai-insights';
 import { fetchNASATemperatureData, formatNASADate } from '../lib/api/nasa';
+import {
+  fetchOpenMeteoCityWeather,
+  fetchOpenMeteoHeatGrid,
+  formatIsoDate,
+} from '../lib/api/weather';
 import {
   calculateUHIIntensity,
   calculateVulnerabilityScore,
   classifyHeatSeverity,
   generateHeatZones,
   generateRecommendations,
+  getSeasonalBaselineTemp,
   INDIAN_CITIES,
   seededRandom,
 } from '../lib/data';
@@ -147,5 +160,219 @@ describe('Report Mathematical Equations & Coverage', () => {
 
   it('Table 7.2: Supports 100+ Indian cities', () => {
     expect(INDIAN_CITIES.length).toBeGreaterThanOrEqual(100);
+  });
+});
+
+describe('AI Insights Helpers', () => {
+  it('buildFallbackInsights generates grounded offline analysis for a city', () => {
+    const delhi = INDIAN_CITIES.find((c) => c.id === 'delhi')!;
+    const zones = generateHeatZones(delhi, new Date(2026, 6, 15));
+    const recs = generateRecommendations(delhi, new Date(2026, 6, 15));
+    const result = buildFallbackInsights({
+      city: delhi,
+      stats: {
+        avgUrbanTemp: 41.2,
+        avgRuralTemp: 36.8,
+        heatIslandIntensity: 4.4,
+        hotspotCount: 6,
+        greenCoverage: 14.2,
+        vulnerablePopulation: 1200000,
+      },
+      heatZones: zones,
+      recommendations: recs,
+      mode: 'report',
+      focusQuestion: 'Prioritize schools',
+    });
+
+    expect(result.source).toBe('fallback');
+    expect(result.summary).toContain('Delhi');
+    expect(result.summary).toContain('Prioritize schools');
+    expect(result.topActions.length).toBe(3);
+    expect(result.policyNote.length).toBeGreaterThan(20);
+  });
+
+  it('parseGeminiJsonResponse parses fenced JSON and rejects invalid payloads', () => {
+    const valid = parseGeminiJsonResponse(
+      '```json\n{"summary":"Test summary.","topActions":[{"title":"Action 1","rationale":"Reason 1","expectedImpact":"-1.5°C"}],"policyNote":"Deploy in phases."}\n```',
+    );
+    expect(valid).not.toBeNull();
+    expect(valid?.summary).toBe('Test summary.');
+    expect(valid?.topActions.length).toBe(1);
+    expect(valid?.policyNote).toBe('Deploy in phases.');
+
+    expect(parseGeminiJsonResponse('not json')).toBeNull();
+    expect(parseGeminiJsonResponse('{"summary":"Missing fields"}')).toBeNull();
+  });
+
+  it('resolveGeminiEndpoint routes AQ. keys to Vertex AI Express and standard keys to AI Studio', () => {
+    const vertex = resolveGeminiEndpoint('AQ.exampleKey', 'gemini-2.5-flash');
+    expect(vertex.providerLabel).toBe('Vertex AI Express');
+    expect(vertex.endpoint).toBe(
+      'https://aiplatform.googleapis.com/v1/publishers/google/models/gemini-2.5-flash:generateContent',
+    );
+
+    const studio = resolveGeminiEndpoint('AIzaExampleKey', 'gemini-2.5-flash');
+    expect(studio.providerLabel).toBe('Gemini API');
+    expect(studio.endpoint).toBe(
+      'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',
+    );
+  });
+
+  it('buildFallbackOptimization and parseGeminiOptimizeResponse snap sliders cleanly', () => {
+    const delhi = INDIAN_CITIES.find((c) => c.id === 'delhi')!;
+    const zones = generateHeatZones(delhi, new Date(2026, 6, 15));
+    const fallback = buildFallbackOptimization({
+      mode: 'optimize',
+      city: delhi,
+      stats: {
+        avgUrbanTemp: 41.2,
+        avgRuralTemp: 36.8,
+        heatIslandIntensity: 4.4,
+        hotspotCount: 6,
+        greenCoverage: 12.5,
+        vulnerablePopulation: 2500000,
+      },
+      heatZones: zones,
+      currentPlan: { treeCanopyBoost: 25, coolRoofsPercent: 30, waterMistingUnits: 12 },
+    });
+
+    expect(fallback.treeCanopyBoost).toBe(45);
+    expect(fallback.coolRoofsPercent).toBe(60);
+    expect(fallback.waterMistingUnits).toBe(22);
+
+    const parsed = parseGeminiOptimizeResponse(
+      '```json\n{"treeCanopyBoost":99,"coolRoofsPercent":42,"waterMistingUnits":17,"reasoning":"Balanced mix."}\n```',
+    );
+    expect(parsed).toEqual({
+      treeCanopyBoost: 60,
+      coolRoofsPercent: 40,
+      waterMistingUnits: 18,
+      reasoning: 'Balanced mix.',
+    });
+    expect(parseGeminiOptimizeResponse('invalid')).toBeNull();
+  });
+});
+
+describe('Live Weather & Anchored Heat Zones', () => {
+  it('generateHeatZones anchors zone temperatures cleanly to live baselineTemp', () => {
+    const blr = INDIAN_CITIES.find((c) => c.id === 'bengaluru')!;
+    const decDate = new Date(2026, 11, 24);
+    const liveZones = generateHeatZones(blr, decDate, 22.0, 26.0);
+    expect(liveZones.length).toBe(6);
+    for (const z of liveZones) {
+      expect(z.avgTemperature).toBeGreaterThanOrEqual(21.0);
+      expect(z.avgTemperature).toBeLessThanOrEqual(25.5);
+    }
+
+    const seasonalDec = getSeasonalBaselineTemp(blr, decDate);
+    expect(seasonalDec).toBeGreaterThanOrEqual(19);
+    expect(seasonalDec).toBeLessThanOrEqual(26);
+  });
+
+  it('fetchOpenMeteoCityWeather parses live two-location Open-Meteo response', async () => {
+    const originalFetch = globalThis.fetch;
+    globalThis.fetch = mock(async () =>
+      new Response(
+        JSON.stringify([
+          {
+            current: {
+              time: '2026-12-24T10:00',
+              temperature_2m: 22.4,
+              apparent_temperature: 23.1,
+              relative_humidity_2m: 58,
+            },
+            daily: {
+              time: ['2026-12-24'],
+              temperature_2m_max: [27.2],
+              temperature_2m_min: [16.5],
+            },
+          },
+          {
+            current: {
+              time: '2026-12-24T10:00',
+              temperature_2m: 20.6,
+            },
+          },
+        ]),
+        { status: 200 },
+      ),
+    ) as unknown as typeof fetch;
+
+    try {
+      const todayStr = formatIsoDate(new Date());
+      const weather = await fetchOpenMeteoCityWeather(12.9716, 77.5946, todayStr);
+      expect(weather.mode).toBe('live');
+      expect(weather.urbanTemp).toBe(22.4);
+      expect(weather.ruralTemp).toBe(20.6);
+      expect(weather.heatIslandIntensity).toBe(1.8);
+      expect(weather.maxTemp).toBe(27.2);
+      expect(weather.minTemp).toBe(16.5);
+      expect(weather.humidity).toBe(58);
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
+  });
+
+  it('routes recent past dates to Open-Meteo forecast API and parses batched 3x3 heat grid', async () => {
+    const originalFetch = globalThis.fetch;
+    const requestedUrls: string[] = [];
+    globalThis.fetch = mock(async (input: string | URL) => {
+      const url = String(input);
+      requestedUrls.push(url);
+      if (url.includes('daily=temperature_2m_mean') && url.split('latitude=')[1].split('&')[0].split(',').length === 9) {
+        return new Response(
+          JSON.stringify(
+            Array.from({ length: 9 }, (_, i) => ({
+              daily: {
+                time: ['2026-12-23'],
+                temperature_2m_mean: [21 + i * 0.2],
+                temperature_2m_max: [26 + i * 0.2],
+                temperature_2m_min: [16 + i * 0.2],
+              },
+            })),
+          ),
+          { status: 200 },
+        );
+      }
+      return new Response(
+        JSON.stringify([
+          {
+            daily: {
+              time: ['2026-12-23'],
+              temperature_2m_mean: [21.5],
+              temperature_2m_max: [26.8],
+              temperature_2m_min: [16.2],
+            },
+          },
+          {
+            daily: {
+              time: ['2026-12-23'],
+              temperature_2m_mean: [19.8],
+              temperature_2m_max: [25.0],
+              temperature_2m_min: [14.9],
+            },
+          },
+        ]),
+        { status: 200 },
+      );
+    }) as unknown as typeof fetch;
+
+    try {
+      const yesterday = new Date();
+      yesterday.setDate(yesterday.getDate() - 1);
+      const yStr = formatIsoDate(yesterday);
+
+      const cityWeather = await fetchOpenMeteoCityWeather(12.9716, 77.5946, yStr);
+      expect(cityWeather.mode).toBe('historical');
+      expect(requestedUrls[0]).toContain('api.open-meteo.com/v1/forecast');
+      expect(cityWeather.urbanTemp).toBe(21.5);
+
+      const grid = await fetchOpenMeteoHeatGrid(12.9716, 77.5946, yStr, 3);
+      expect(grid.length).toBe(9);
+      expect(grid[0].temperature).toBe(21);
+      expect(grid[8].temperature).toBe(22.6);
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
   });
 });

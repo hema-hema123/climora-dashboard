@@ -4,6 +4,7 @@ import { ArrowRight, Flame } from 'lucide-react';
 import { useMemo } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { useLiveCityWeather } from '@/hooks/useClimateData';
 import { generateHeatZones } from '@/lib/data';
 import { useDashboardStore } from '@/lib/store';
 import { formatTemperature } from '@/lib/utils';
@@ -19,9 +20,16 @@ export function HeatZoneList() {
     showToast,
   } = useDashboardStore();
 
+  const { data: liveWeather } = useLiveCityWeather(selectedCity, selectedDate);
+
   const zones = useMemo(() => {
-    return generateHeatZones(selectedCity, selectedDate).slice(0, 5);
-  }, [selectedCity, selectedDate]);
+    return generateHeatZones(
+      selectedCity,
+      selectedDate,
+      liveWeather?.urbanTemp,
+      liveWeather?.maxTemp,
+    ).slice(0, 5);
+  }, [selectedCity, selectedDate, liveWeather?.urbanTemp, liveWeather?.maxTemp]);
 
   // Calculate the center of a polygon from its coordinates
   const calculatePolygonCenter = (coordinates: [number, number][]): [number, number] => {

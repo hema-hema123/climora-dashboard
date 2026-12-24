@@ -9,6 +9,7 @@ import {
   Droplets,
   Flame,
   Info,
+  Loader2,
   RefreshCw,
   Send,
   Shield,
@@ -22,11 +23,15 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Slider } from '@/components/ui/slider';
+import type { AiOptimizeResponse } from '@/lib/ai-insights';
+import { useLiveCityWeather } from '@/hooks/useClimateData';
+import { generateCityStats, generateHeatZones } from '@/lib/data';
 import { useDashboardStore } from '@/lib/store';
 import { formatNumber } from '@/lib/utils';
 
 export function ActionSimulator() {
-  const { selectedCity, showToast } = useDashboardStore();
+  const { selectedCity, selectedDate, showToast } = useDashboardStore();
+  const { data: liveWeather } = useLiveCityWeather(selectedCity, selectedDate);
 
   // Interactive slider values
   const [treeCanopyBoost, setTreeCanopyBoost] = useState<number>(25); // %
@@ -34,6 +39,92 @@ export function ActionSimulator() {
   const [waterMistingUnits, setWaterMistingUnits] = useState<number>(12); // units
   const [actionDispatched, setActionDispatched] = useState<boolean>(false);
   const [dispatchFeedback, setDispatchFeedback] = useState<string | null>(null);
+  const [aiOptimizing, setAiOptimizing] = useState<boolean>(false);
+  const [aiPlanState, setAiPlanState] = useState<{
+    cityId: string;
+    data: AiOptimizeResponse;
+  } | null>(null);
+
+  const aiPlan = aiPlanState?.cityId === selectedCity.id ? aiPlanState.data : null;
+
+  const handleAiOptimize = async () => {
+    const requestCityId = selectedCity.id;
+    setAiOptimizing(true);
+    try {
+      const baseStats = generateCityStats(selectedCity);
+      const stats = liveWeather
+        ? {
+            ...baseStats,
+            avgUrbanTemp: liveWeather.urbanTemp,
+            avgRuralTemp: liveWeather.ruralTemp,
+            heatIslandIntensity: liveWeather.heatIslandIntensity,
+          }
+        : baseStats;
+      const heatZones = generateHeatZones(
+        selectedCity,
+        selectedDate,
+        liveWeather?.urbanTemp,
+        liveWeather?.maxTemp,
+      );
+      const res = await fetch('/api/ai-insights', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          mode: 'optimize',
+          city: {
+            id: selectedCity.id,
+            name: selectedCity.name,
+            province: selectedCity.province,
+            population: selectedCity.population,
+            area: selectedCity.area,
+          },
+          stats: {
+            avgUrbanTemp: stats.avgUrbanTemp,
+            avgRuralTemp: stats.avgRuralTemp,
+            heatIslandIntensity: stats.heatIslandIntensity,
+            hotspotCount: stats.hotspotCount,
+            greenCoverage: stats.greenCoverage,
+            vulnerablePopulation: stats.vulnerablePopulation,
+          },
+          heatZones: heatZones.map((z) => ({
+            name: z.name,
+            severity: z.severity,
+            avgTemperature: z.avgTemperature,
+            maxTemperature: z.maxTemperature,
+            area: z.area,
+            vulnerabilityScore: z.vulnerabilityScore,
+          })),
+          currentPlan: {
+            treeCanopyBoost,
+            coolRoofsPercent,
+            waterMistingUnits,
+          },
+        }),
+      });
+
+      const data = (await res.json()) as AiOptimizeResponse & { error?: string };
+      if (!res.ok) {
+        throw new Error(data.error || 'AI optimization failed.');
+      }
+
+      setTreeCanopyBoost(data.treeCanopyBoost);
+      setCoolRoofsPercent(data.coolRoofsPercent);
+      setWaterMistingUnits(data.waterMistingUnits);
+      setActionDispatched(false);
+      setAiPlanState({ cityId: requestCityId, data });
+      showToast(
+        data.source === 'gemini'
+          ? `Gemini AI optimized plan for ${selectedCity.name}`
+          : `Rule-based optimizer applied for ${selectedCity.name}`,
+        'success',
+      );
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Unable to run AI optimizer.';
+      showToast(message, 'warning');
+    } finally {
+      setAiOptimizing(false);
+    }
+  };
 
   // Calculate simulated cooling based on user sliders
   const treeCooling = (treeCanopyBoost / 100) * 1.8;
@@ -91,15 +182,30 @@ export function ActionSimulator() {
               </CardDescription>
             </div>
           </div>
-          <Button
-            size="sm"
-            variant="ghost"
-            onClick={handleReset}
-            className="text-gray-400 hover:text-white hover:bg-white/[0.06] text-[11px] h-7 px-2 shrink-0 cursor-pointer"
-          >
-            <RefreshCw className="h-3 w-3 mr-1" />
-            Reset
-          </Button>
+          <div className="flex items-center gap-1.5 shrink-0">
+            <Button
+              size="sm"
+              onClick={handleAiOptimize}
+              disabled={aiOptimizing}
+              className="bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-semibold h-7 px-2.5 shrink-0 cursor-pointer flex items-center gap-1"
+            >
+              {aiOptimizing ? (
+                <Loader2 className="h-3 w-3 animate-spin" />
+              ) : (
+                <Sparkles className="h-3 w-3" />
+              )}
+              <span>{aiOptimizing ? 'Optimizing' : 'AI Optimize'}</span>
+            </Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={handleReset}
+              className="text-gray-400 hover:text-white hover:bg-white/[0.06] text-[11px] h-7 px-2 shrink-0 cursor-pointer"
+            >
+              <RefreshCw className="h-3 w-3 mr-1" />
+              Reset
+            </Button>
+          </div>
         </div>
       </CardHeader>
 
@@ -139,6 +245,29 @@ export function ActionSimulator() {
             <span className="text-[9px] text-gray-500 block truncate">Capex</span>
           </div>
         </div>
+
+        {/* AI Optimization Reasoning */}
+        {aiPlan && (
+          <div className="p-2.5 rounded-lg border border-emerald-500/35 bg-emerald-950/30 space-y-1 text-[11px]">
+            <div className="flex items-center justify-between gap-2">
+              <span className="flex items-center gap-1.5 font-semibold text-emerald-300">
+                <Sparkles className="h-3 w-3 shrink-0" />
+                AI-Optimized Mix Applied
+              </span>
+              <span
+                className={`rounded-full px-1.5 py-0.5 text-[9px] font-semibold border ${
+                  aiPlan.source === 'gemini'
+                    ? 'border-emerald-500/40 bg-emerald-500/20 text-emerald-300'
+                    : 'border-amber-500/40 bg-amber-500/15 text-amber-300'
+                }`}
+              >
+                {aiPlan.source === 'gemini' ? `Gemini AI · ${aiPlan.model}` : 'Offline Fallback'}
+              </span>
+            </div>
+            <p className="text-gray-300 leading-snug">{aiPlan.reasoning}</p>
+            {aiPlan.notice && <p className="text-[10px] text-amber-300/90">{aiPlan.notice}</p>}
+          </div>
+        )}
 
         {/* Feedback Alert */}
         {dispatchFeedback && (

@@ -5,6 +5,7 @@ import { RotateCw, TrendingUp } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
+import { useLiveCityWeather } from '@/hooks/useClimateData';
 import { generateHeatZones, generateRecommendations } from '@/lib/data';
 import { useDashboardStore } from '@/lib/store';
 import { getPriorityColor } from '@/lib/utils';
@@ -173,9 +174,16 @@ export function MapboxMap() {
     });
   }, [mapCenter, mapZoom]);
 
+  const { data: liveWeather } = useLiveCityWeather(selectedCity, selectedDate);
+
   const heatZones = useMemo(() => {
-    return generateHeatZones(selectedCity, selectedDate);
-  }, [selectedCity, selectedDate]);
+    return generateHeatZones(
+      selectedCity,
+      selectedDate,
+      liveWeather?.urbanTemp,
+      liveWeather?.maxTemp,
+    );
+  }, [selectedCity, selectedDate, liveWeather?.urbanTemp, liveWeather?.maxTemp]);
 
   const recommendations = useMemo(() => {
     return generateRecommendations(selectedCity, selectedDate);

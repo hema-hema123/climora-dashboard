@@ -17,6 +17,7 @@ import {
   Printer,
   Search,
   Shield,
+  Sparkles,
   TreeDeciduous,
   Users,
   X,
@@ -33,6 +34,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { useLiveCityWeather } from '@/hooks/useClimateData';
 import {
   generateCityStats,
   generateHeatZones,
@@ -59,8 +61,11 @@ export function Header() {
     setDesktopSidebarOpen,
     userRole,
     setUserRole,
+    aiPanelOpen,
+    setAiPanelOpen,
     showToast,
   } = useDashboardStore();
+  const { data: liveWeather } = useLiveCityWeather(selectedCity, selectedDate);
 
   const matchingCities = useMemo(() => {
     const query = cityQuery.trim().toLocaleLowerCase();
@@ -82,8 +87,21 @@ export function Header() {
 
   const handleExport = async (format: 'csv' | 'json' | 'png') => {
     showToast(`Generating ${format.toUpperCase()} export...`, 'info');
-    const stats = generateCityStats(selectedCity);
-    const zones = generateHeatZones(selectedCity, selectedDate);
+    const baseStats = generateCityStats(selectedCity);
+    const stats = liveWeather
+      ? {
+          ...baseStats,
+          avgUrbanTemp: liveWeather.urbanTemp,
+          avgRuralTemp: liveWeather.ruralTemp,
+          heatIslandIntensity: liveWeather.heatIslandIntensity,
+        }
+      : baseStats;
+    const zones = generateHeatZones(
+      selectedCity,
+      selectedDate,
+      liveWeather?.urbanTemp,
+      liveWeather?.maxTemp,
+    );
     const recommendations = generateRecommendations(selectedCity, selectedDate);
 
     if (format === 'csv') {
@@ -303,6 +321,22 @@ export function Header() {
               </div>
             )}
           </div>
+
+          {/* Visible AI Assistant Trigger */}
+          <button
+            type="button"
+            onClick={() => setAiPanelOpen(!aiPanelOpen)}
+            className={cn(
+              'h-9 px-2.5 sm:px-3 rounded-lg flex items-center gap-1.5 text-xs font-semibold border transition-all cursor-pointer shrink-0',
+              aiPanelOpen
+                ? 'bg-emerald-500 text-gray-950 border-emerald-400'
+                : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40 hover:bg-emerald-500/25',
+            )}
+            title="Open Climora AI Assistant"
+          >
+            <Sparkles className="h-3.5 w-3.5 shrink-0" />
+            <span className="whitespace-nowrap text-[11px] sm:text-xs">AI</span>
+          </button>
 
           {/* Simple 1-Click View Switcher Dropdown */}
           <DropdownMenu>

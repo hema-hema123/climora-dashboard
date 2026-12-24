@@ -10,10 +10,12 @@ import {
   TreePine,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { AiInsightsPanel } from '@/components/ai/AiInsightsPanel';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { generateRecommendations } from '@/lib/data';
+import { useLiveCityWeather } from '@/hooks/useClimateData';
+import { generateCityStats, generateHeatZones, generateRecommendations } from '@/lib/data';
 import { useDashboardStore } from '@/lib/store';
 import { formatArea, formatCurrency, formatTemperatureDifference } from '@/lib/utils';
 import type { GreenInfrastructureRecommendation } from '@/types';
@@ -55,6 +57,32 @@ export function RecommendationsPanel() {
   const recommendations = useMemo(() => {
     return generateRecommendations(selectedCity, selectedDate);
   }, [selectedCity, selectedDate]);
+
+  const { data: liveWeather } = useLiveCityWeather(selectedCity, selectedDate);
+
+  const baseStats = useMemo(() => generateCityStats(selectedCity), [selectedCity]);
+  const stats = useMemo(
+    () =>
+      liveWeather
+        ? {
+            ...baseStats,
+            avgUrbanTemp: liveWeather.urbanTemp,
+            avgRuralTemp: liveWeather.ruralTemp,
+            heatIslandIntensity: liveWeather.heatIslandIntensity,
+          }
+        : baseStats,
+    [baseStats, liveWeather],
+  );
+  const heatZones = useMemo(
+    () =>
+      generateHeatZones(
+        selectedCity,
+        selectedDate,
+        liveWeather?.urbanTemp,
+        liveWeather?.maxTemp,
+      ),
+    [selectedCity, selectedDate, liveWeather?.urbanTemp, liveWeather?.maxTemp],
+  );
 
   const filteredRecommendations = useMemo(() => {
     if (priorityFilter === 'all') return recommendations;
@@ -133,6 +161,16 @@ export function RecommendationsPanel() {
             </p>
           </div>
         </div>
+
+        {/* AI Cooling Assistant */}
+        <AiInsightsPanel
+          city={selectedCity}
+          stats={stats}
+          heatZones={heatZones}
+          recommendations={recommendations}
+          mode="recommendations"
+          variant="sidebar"
+        />
 
         {/* Filter + Quick Action Row */}
         <div className="flex flex-wrap items-center justify-between gap-2">

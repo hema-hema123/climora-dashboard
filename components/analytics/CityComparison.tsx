@@ -10,13 +10,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { useHeatIslandComparison } from '@/hooks/useClimateData';
+import { useHeatIslandComparison, useLiveCityWeather } from '@/hooks/useClimateData';
 import { generateCityStats, INDIAN_CITIES } from '@/lib/data';
 import { useDashboardStore } from '@/lib/store';
 import { formatNumber } from '@/lib/utils';
 
 export function CityComparison() {
-  const { selectedCity } = useDashboardStore();
+  const { selectedCity, selectedDate } = useDashboardStore();
   const [compareCityId, setCompareCityId] = useState('bengaluru');
 
   const compareCity = useMemo(() => {
@@ -29,14 +29,21 @@ export function CityComparison() {
 
   const selectedStats = useMemo(() => generateCityStats(selectedCity), [selectedCity]);
   const compareStats = useMemo(() => generateCityStats(compareCity), [compareCity]);
+  const { data: selectedLive } = useLiveCityWeather(selectedCity, selectedDate);
+  const { data: compareLive } = useLiveCityWeather(compareCity, selectedDate);
   const { data: selectedClimate } = useHeatIslandComparison(selectedCity);
   const { data: compareClimate } = useHeatIslandComparison(compareCity);
 
   const rows = [
     {
+      label: selectedLive?.mode === 'live' ? 'Live temp' : 'Date temp',
+      selected: `${(selectedLive?.urbanTemp ?? selectedClimate?.urbanAvg ?? selectedStats.avgUrbanTemp).toFixed(1)}°C`,
+      comparison: `${(compareLive?.urbanTemp ?? compareClimate?.urbanAvg ?? compareStats.avgUrbanTemp).toFixed(1)}°C`,
+    },
+    {
       label: 'Heat island',
-      selected: `${(selectedClimate?.heatIslandIntensity ?? selectedStats.heatIslandIntensity).toFixed(1)}°C`,
-      comparison: `${(compareClimate?.heatIslandIntensity ?? compareStats.heatIslandIntensity).toFixed(1)}°C`,
+      selected: `${(selectedLive?.heatIslandIntensity ?? selectedClimate?.heatIslandIntensity ?? selectedStats.heatIslandIntensity).toFixed(1)}°C`,
+      comparison: `${(compareLive?.heatIslandIntensity ?? compareClimate?.heatIslandIntensity ?? compareStats.heatIslandIntensity).toFixed(1)}°C`,
     },
     {
       label: 'Green cover',
@@ -103,7 +110,7 @@ export function CityComparison() {
           ))}
         </div>
         <p className="border-t border-gray-200 pt-2 text-[10px] text-gray-400 dark:border-gray-800 sm:text-xs">
-          Heat island uses NASA POWER when available; other figures are modelled estimates.
+          Temperature & heat island use live Open-Meteo data for the selected date (NASA POWER fallback); other figures are modelled estimates.
         </p>
       </CardContent>
     </Card>
