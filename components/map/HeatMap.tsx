@@ -24,7 +24,8 @@ import { useDashboardStore } from '@/lib/store';
 import {
   getInfrastructureIcon,
   getPriorityColor,
-  getRelativeHeatColor,
+  getThermalColor,
+  getThermalLabel,
 } from '@/lib/utils';
 
 const DEFAULT_MAPBOX_TOKEN =
@@ -161,18 +162,6 @@ export function HeatMap() {
     );
   }, [selectedCity, selectedDate, liveWeather?.urbanTemp, liveWeather?.maxTemp]);
 
-  const zoneTempRange = useMemo(() => {
-    if (heatZones.length === 0) return { min: 20, max: 30 };
-    const temps = heatZones.map((z) => z.avgTemperature);
-    return { min: Math.min(...temps), max: Math.max(...temps) };
-  }, [heatZones]);
-
-  const gridTempRange = useMemo(() => {
-    if (!liveHeatGrid || liveHeatGrid.length === 0) return { min: 20, max: 30 };
-    const temps = liveHeatGrid.map((p) => p.temperature);
-    return { min: Math.min(...temps), max: Math.max(...temps) };
-  }, [liveHeatGrid]);
-
   const recommendations = useMemo(() => {
     return generateRecommendations(selectedCity, selectedDate);
   }, [selectedCity, selectedDate]);
@@ -232,14 +221,11 @@ export function HeatMap() {
           maxZoom={19}
         />
 
-        {/* Heat layer: Heat zones (polygons) */}
+        {/* Heat layer: Heat zones (polygons) colored by absolute °C thermal scale */}
         {activeLayers.includes('heat') &&
           heatZones.map((zone) => {
-            const zoneColor = getRelativeHeatColor(
-              zone.avgTemperature,
-              zoneTempRange.min,
-              zoneTempRange.max,
-            );
+            const zoneColor = getThermalColor(zone.avgTemperature);
+            const thermalLabel = getThermalLabel(zone.avgTemperature);
             return (
               <Polygon
                 key={zone.id}
@@ -253,15 +239,15 @@ export function HeatMap() {
                 eventHandlers={{
                   click: () => {
                     setSelectedHeatZone(zone);
-                    showToast(`📍 Selected ${zone.name} heat zone (${zone.avgTemperature.toFixed(1)}°C)`, 'info');
+                    showToast(`📍 Selected ${zone.name} (${zone.avgTemperature.toFixed(1)}°C · ${thermalLabel})`, 'info');
                   },
                 }}
               >
                 <LeafletTooltip direction="top" sticky>
                   <div className="space-y-0.5">
                     <p className="font-semibold text-white">{zone.name}</p>
-                    <p className="text-[10px] text-gray-300 capitalize">
-                      {zone.avgTemperature.toFixed(1)}°C · {zone.severity} · V:{zone.vulnerabilityScore.toFixed(0)}
+                    <p className="text-[10px] text-gray-300">
+                      {zone.avgTemperature.toFixed(1)}°C · {thermalLabel} · V:{zone.vulnerabilityScore.toFixed(0)}
                     </p>
                   </div>
                 </LeafletTooltip>
@@ -269,7 +255,7 @@ export function HeatMap() {
                   <div className="text-sm p-1">
                     <p className="font-bold text-base mb-1 text-gray-900">{zone.name}</p>
                     <p className="text-xs text-gray-600">
-                      Severity: <span className="font-semibold capitalize" style={{ color: zoneColor }}>{zone.severity}</span>
+                      Thermal Band: <span className="font-semibold" style={{ color: zoneColor }}>{thermalLabel}</span>
                     </p>
                     <p className="text-xs text-gray-700">Mean Temp: <strong>{zone.avgTemperature.toFixed(1)}°C</strong></p>
                     <p className="text-xs text-gray-700">Peak Temp: <strong>{zone.maxTemperature.toFixed(1)}°C</strong></p>
@@ -289,12 +275,8 @@ export function HeatMap() {
               center={[point.lat, point.lng]}
               radius={14}
               pathOptions={{
-                fillColor: getRelativeHeatColor(
-                  point.temperature,
-                  gridTempRange.min,
-                  gridTempRange.max,
-                ),
-                fillOpacity: 0.52,
+                fillColor: getThermalColor(point.temperature),
+                fillOpacity: 0.55,
                 color: '#ffffff',
                 weight: 1,
                 opacity: 0.7,

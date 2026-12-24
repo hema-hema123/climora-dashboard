@@ -43,28 +43,67 @@ export function getHeatSeverityColor(temperature: number): string {
   return '#22c55e'; // low - green
 }
 
+const THERMAL_STOPS: Array<{ temp: number; rgb: [number, number, number] }> = [
+  { temp: 12, rgb: [37, 99, 235] }, // #2563eb - cold blue
+  { temp: 18, rgb: [14, 165, 233] }, // #0ea5e9 - cool sky blue
+  { temp: 23, rgb: [34, 197, 94] }, // #22c55e - mild green
+  { temp: 28, rgb: [234, 179, 8] }, // #eab308 - warm yellow
+  { temp: 34, rgb: [249, 115, 22] }, // #f97316 - hot orange
+  { temp: 40, rgb: [220, 38, 38] }, // #dc2626 - very hot red
+  { temp: 45, rgb: [127, 29, 29] }, // #7f1d1d - extreme dark red
+];
+
 /**
- * Maps a zone/grid temperature onto the same 4-color heat gradient
- * (#22c55e green -> #f97316 orange -> #dc2626 red -> #7f1d1d dark red)
- * relative to the selected city and date's temperature range, while still
- * honoring extreme absolute heat thresholds (>=44°C dark red, >=40°C red).
+ * Real-world absolute temperature color gradient (°C -> hex).
+ * 18°C is always cool sky blue; 23°C is green; 28°C yellow; 34°C orange; 40°C red; 45°C+ dark red.
+ */
+export function getThermalColor(temperature: number): string {
+  if (!Number.isFinite(temperature)) return '#22c55e';
+  if (temperature <= THERMAL_STOPS[0].temp) {
+    const [r, g, b] = THERMAL_STOPS[0].rgb;
+    return `#${((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1)}`;
+  }
+  const last = THERMAL_STOPS[THERMAL_STOPS.length - 1];
+  if (temperature >= last.temp) {
+    const [r, g, b] = last.rgb;
+    return `#${((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1)}`;
+  }
+
+  for (let i = 0; i < THERMAL_STOPS.length - 1; i++) {
+    const a = THERMAL_STOPS[i];
+    const b = THERMAL_STOPS[i + 1];
+    if (temperature >= a.temp && temperature <= b.temp) {
+      const t = (temperature - a.temp) / (b.temp - a.temp);
+      const r = Math.round(a.rgb[0] + (b.rgb[0] - a.rgb[0]) * t);
+      const g = Math.round(a.rgb[1] + (b.rgb[1] - a.rgb[1]) * t);
+      const bl = Math.round(a.rgb[2] + (b.rgb[2] - a.rgb[2]) * t);
+      return `#${((1 << 24) + (r << 16) + (g << 8) + bl).toString(16).slice(1)}`;
+    }
+  }
+
+  return '#22c55e';
+}
+
+export function getThermalLabel(temperature: number): string {
+  if (temperature >= 44) return 'Extreme';
+  if (temperature >= 39) return 'Very Hot';
+  if (temperature >= 33) return 'Hot';
+  if (temperature >= 27) return 'Warm';
+  if (temperature >= 21) return 'Mild';
+  if (temperature >= 16) return 'Cool';
+  return 'Cold';
+}
+
+/**
+ * Maps a zone/grid temperature onto the absolute real-world thermal gradient
+ * so cool temperatures (e.g. 18°C) are never shown as hot/red.
  */
 export function getRelativeHeatColor(
   temperature: number,
-  minTemp: number,
-  maxTemp: number,
+  _minTemp?: number,
+  _maxTemp?: number,
 ): string {
-  if (temperature >= 44) return '#7f1d1d';
-  if (temperature >= 40) return '#dc2626';
-  const span = maxTemp - minTemp;
-  if (!Number.isFinite(span) || span <= 0.1) {
-    return getHeatSeverityColor(temperature);
-  }
-  const ratio = Math.max(0, Math.min(1, (temperature - minTemp) / span));
-  if (ratio >= 0.75) return '#7f1d1d'; // hottest zone on this date - dark red
-  if (ratio >= 0.5) return '#dc2626'; // high relative heat - red
-  if (ratio >= 0.25) return '#f97316'; // moderate relative heat - orange
-  return '#22c55e'; // coolest zone on this date - green
+  return getThermalColor(temperature);
 }
 
 export function getHeatSeverityLabel(temperature: number): string {

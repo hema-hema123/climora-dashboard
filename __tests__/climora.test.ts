@@ -22,7 +22,7 @@ import {
   INDIAN_CITIES,
   seededRandom,
 } from '../lib/data';
-import { getRelativeHeatColor } from '../lib/utils';
+import { getThermalColor, getThermalLabel } from '../lib/utils';
 
 describe('Climora Core Computational Routines (Table 6.4)', () => {
   // UT-01: fetchNASATemperatureData returns valid TemperatureData objects
@@ -377,15 +377,17 @@ describe('Live Weather & Anchored Heat Zones', () => {
     }
   });
 
-  it('getRelativeHeatColor preserves exact 4-color gradient across cool and hot days', () => {
-    // Cool December day in Bengaluru (21.5 - 24.7°C) still shows full gradient
-    expect(getRelativeHeatColor(21.5, 21.5, 24.7)).toBe('#22c55e');
-    expect(getRelativeHeatColor(22.5, 21.5, 24.7)).toBe('#f97316');
-    expect(getRelativeHeatColor(23.5, 21.5, 24.7)).toBe('#dc2626');
-    expect(getRelativeHeatColor(24.7, 21.5, 24.7)).toBe('#7f1d1d');
-
-    // Extreme summer day always honors absolute dark red / red thresholds
-    expect(getRelativeHeatColor(44.5, 44.0, 45.0)).toBe('#7f1d1d');
-    expect(getRelativeHeatColor(41.0, 40.5, 42.0)).toBe('#dc2626');
+  it('getThermalColor maps real temperatures accurately (18°C cool blue, 45°C dark red)', () => {
+    expect(getThermalColor(12)).toBe('#2563eb');
+    expect(getThermalColor(18)).toBe('#0ea5e9');
+    expect(getThermalColor(23)).toBe('#22c55e');
+    expect(getThermalColor(28)).toBe('#eab308');
+    expect(getThermalColor(34)).toBe('#f97316');
+    expect(getThermalColor(40)).toBe('#dc2626');
+    expect(getThermalColor(45)).toBe('#7f1d1d');
+    expect(getThermalLabel(18)).toBe('Cool');
+    expect(getThermalLabel(23)).toBe('Mild');
+    expect(getThermalLabel(35)).toBe('Hot');
+    expect(getThermalLabel(44.5)).toBe('Extreme');
   });
 });
