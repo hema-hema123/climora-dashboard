@@ -243,7 +243,7 @@ export function MapboxMap() {
       source: sourceId,
       paint: {
         'fill-color': ['get', 'color'],
-        'fill-opacity': 0.38,
+        'fill-opacity': 0.5,
       },
     });
 

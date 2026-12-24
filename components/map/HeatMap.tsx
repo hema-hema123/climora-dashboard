@@ -232,9 +232,9 @@ export function HeatMap() {
                 positions={zone.coordinates}
                 pathOptions={{
                   fillColor: zoneColor,
-                  fillOpacity: 0.42,
-                  color: zone.id === selectedHeatZone?.id ? '#10b981' : zoneColor,
-                  weight: zone.id === selectedHeatZone?.id ? 4 : 2,
+                  fillOpacity: 0.52,
+                  color: zone.id === selectedHeatZone?.id ? '#ffffff' : zoneColor,
+                  weight: zone.id === selectedHeatZone?.id ? 4 : 2.5,
                 }}
                 eventHandlers={{
                   click: () => {

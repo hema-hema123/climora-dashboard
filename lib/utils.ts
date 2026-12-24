@@ -44,13 +44,17 @@ export function getHeatSeverityColor(temperature: number): string {
 }
 
 const THERMAL_STOPS: Array<{ temp: number; rgb: [number, number, number] }> = [
-  { temp: 12, rgb: [37, 99, 235] }, // #2563eb - cold blue
-  { temp: 18, rgb: [14, 165, 233] }, // #0ea5e9 - cool sky blue
+  { temp: 10, rgb: [30, 64, 175] }, // #1e40af - very cold indigo blue
+  { temp: 15, rgb: [37, 99, 235] }, // #2563eb - cold blue
+  { temp: 18, rgb: [6, 182, 212] }, // #06b6d4 - cool cyan
+  { temp: 21, rgb: [20, 184, 166] }, // #14b8a6 - crisp teal
   { temp: 23, rgb: [34, 197, 94] }, // #22c55e - mild green
-  { temp: 28, rgb: [234, 179, 8] }, // #eab308 - warm yellow
+  { temp: 25, rgb: [132, 204, 22] }, // #84cc16 - lime
+  { temp: 27, rgb: [250, 204, 21] }, // #facc15 - warm yellow
+  { temp: 30, rgb: [245, 158, 11] }, // #f59e0b - amber
   { temp: 34, rgb: [249, 115, 22] }, // #f97316 - hot orange
-  { temp: 40, rgb: [220, 38, 38] }, // #dc2626 - very hot red
-  { temp: 45, rgb: [127, 29, 29] }, // #7f1d1d - extreme dark red
+  { temp: 39, rgb: [220, 38, 38] }, // #dc2626 - very hot red
+  { temp: 44, rgb: [127, 29, 29] }, // #7f1d1d - extreme dark red
 ];
 
 /**

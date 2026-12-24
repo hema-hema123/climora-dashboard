@@ -378,13 +378,21 @@ describe('Live Weather & Anchored Heat Zones', () => {
   });
 
   it('getThermalColor maps real temperatures accurately (18°C cool blue, 45°C dark red)', () => {
-    expect(getThermalColor(12)).toBe('#2563eb');
-    expect(getThermalColor(18)).toBe('#0ea5e9');
+    expect(getThermalColor(10)).toBe('#1e40af');
+    expect(getThermalColor(15)).toBe('#2563eb');
+    expect(getThermalColor(18)).toBe('#06b6d4');
+    expect(getThermalColor(21)).toBe('#14b8a6');
     expect(getThermalColor(23)).toBe('#22c55e');
-    expect(getThermalColor(28)).toBe('#eab308');
+    expect(getThermalColor(25)).toBe('#84cc16');
+    expect(getThermalColor(27)).toBe('#facc15');
+    expect(getThermalColor(30)).toBe('#f59e0b');
     expect(getThermalColor(34)).toBe('#f97316');
-    expect(getThermalColor(40)).toBe('#dc2626');
-    expect(getThermalColor(45)).toBe('#7f1d1d');
+    expect(getThermalColor(39)).toBe('#dc2626');
+    expect(getThermalColor(44)).toBe('#7f1d1d');
+    expect(getThermalColor(46)).toBe('#7f1d1d');
+    // Distinct colors across a small Bengaluru December range (21.5 vs 23.3 vs 24.7°C)
+    expect(getThermalColor(21.5)).not.toBe(getThermalColor(23.3));
+    expect(getThermalColor(23.3)).not.toBe(getThermalColor(24.7));
     expect(getThermalLabel(18)).toBe('Cool');
     expect(getThermalLabel(23)).toBe('Mild');
     expect(getThermalLabel(35)).toBe('Hot');

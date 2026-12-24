@@ -227,31 +227,39 @@ export function Sidebar() {
                 className="h-2.5 w-full rounded-full"
                 style={{
                   background:
-                    'linear-gradient(90deg, #2563eb 0%, #0ea5e9 18%, #22c55e 33%, #eab308 48%, #f97316 66%, #dc2626 84%, #7f1d1d 100%)',
+                    'linear-gradient(90deg, #1e40af 0%, #2563eb 15%, #06b6d4 24%, #14b8a6 32%, #22c55e 38%, #84cc16 44%, #facc15 50%, #f59e0b 59%, #f97316 71%, #dc2626 85%, #7f1d1d 100%)',
                 }}
                 aria-hidden="true"
               />
               <div className="flex justify-between text-[9px] tabular-nums text-gray-400">
-                <span>12°</span>
+                <span>10°</span>
                 <span>18°</span>
                 <span>23°</span>
-                <span>28°</span>
+                <span>27°</span>
                 <span>34°</span>
-                <span>40°</span>
-                <span>45°+</span>
+                <span>39°</span>
+                <span>44°+</span>
               </div>
               <div className="grid grid-cols-2 gap-x-2 gap-y-1 pt-1 text-[10px] text-gray-300 border-t border-white/[0.06]">
                 <span className="flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-full bg-[#0ea5e9] shrink-0" />
+                  <span className="h-2 w-2 rounded-full bg-[#2563eb] shrink-0" />
+                  Cold (≤15°C)
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <span className="h-2 w-2 rounded-full bg-[#06b6d4] shrink-0" />
                   Cool (16–20°C)
                 </span>
                 <span className="flex items-center gap-1.5">
                   <span className="h-2 w-2 rounded-full bg-[#22c55e] shrink-0" />
-                  Mild (21–26°C)
+                  Mild (21–24°C)
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-full bg-[#eab308] shrink-0" />
-                  Warm (27–32°C)
+                  <span className="h-2 w-2 rounded-full bg-[#84cc16] shrink-0" />
+                  Warm (25–26°C)
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <span className="h-2 w-2 rounded-full bg-[#facc15] shrink-0" />
+                  Hotter (27–32°C)
                 </span>
                 <span className="flex items-center gap-1.5">
                   <span className="h-2 w-2 rounded-full bg-[#f97316] shrink-0" />
