@@ -18,7 +18,9 @@ import {
   classifyHeatSeverity,
   generateHeatZones,
   generateRecommendations,
+  generateUHIDotGrid,
   getSeasonalBaselineTemp,
+  getUHIIntensityColor,
   INDIAN_CITIES,
   seededRandom,
 } from '../lib/data';
@@ -397,5 +399,30 @@ describe('Live Weather & Anchored Heat Zones', () => {
     expect(getThermalLabel(23)).toBe('Mild');
     expect(getThermalLabel(35)).toBe('Hot');
     expect(getThermalLabel(44.5)).toBe('Extreme');
+  });
+
+  it('generateUHIDotGrid creates radial green->yellow->orange->red UHI matrix anchored to live temp', () => {
+    const blr = INDIAN_CITIES.find((c) => c.id === 'bengaluru')!;
+    const zones = generateHeatZones(blr, new Date(2026, 11, 24), 22.0, 26.5);
+    const grid = generateUHIDotGrid(blr, zones, 22.0, 19.5, 13);
+
+    expect(grid.length).toBe(169);
+    const bands = new Set(grid.map((p) => p.band));
+    expect(bands.has('Cool Outskirts')).toBe(true);
+    expect(bands.has('Mild')).toBe(true);
+    expect(bands.has('Warm Urban')).toBe(true);
+    expect(bands.has('Hotspot Core')).toBe(true);
+
+    // Colors match screenshot green -> yellow -> orange -> red progression
+    expect(getUHIIntensityColor(0)).toBe('#22c55e');
+    expect(getUHIIntensityColor(0.52)).toBe('#facc15');
+    expect(getUHIIntensityColor(0.74)).toBe('#f97316');
+    expect(getUHIIntensityColor(1)).toBe('#dc2626');
+
+    // Anchored realistically to Bengaluru's 22°C live weather (never 44°C)
+    const maxTemp = Math.max(...grid.map((p) => p.temperature));
+    const minTemp = Math.min(...grid.map((p) => p.temperature));
+    expect(minTemp).toBeGreaterThanOrEqual(19);
+    expect(maxTemp).toBeLessThanOrEqual(27);
   });
 });

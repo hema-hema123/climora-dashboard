@@ -1033,6 +1033,131 @@ export function generateHeatMapData(
   return points;
 }
 
+export interface UHIDotPoint {
+  id: string;
+  lat: number;
+  lng: number;
+  intensity: number; // 0 (cool rural outskirts) -> 1 (hot urban core)
+  temperature: number; // °C anchored to selected city & date live temp
+  deltaVsRural: number; // °C above cooler outskirts
+  color: string; // #22c55e -> #84cc16 -> #facc15 -> #f97316 -> #dc2626
+  band: 'Cool Outskirts' | 'Mild' | 'Warm Urban' | 'Hotspot Core';
+}
+
+function interpolateHex(
+  a: [number, number, number],
+  b: [number, number, number],
+  t: number,
+): string {
+  const clamped = Math.max(0, Math.min(1, t));
+  const r = Math.round(a[0] + (b[0] - a[0]) * clamped);
+  const g = Math.round(a[1] + (b[1] - a[1]) * clamped);
+  const bl = Math.round(a[2] + (b[2] - a[2]) * clamped);
+  return `#${((1 << 24) + (r << 16) + (g << 8) + bl).toString(16).slice(1)}`;
+}
+
+export function getUHIIntensityColor(intensity: number): string {
+  const v = Math.max(0, Math.min(1, intensity));
+  if (v < 0.3) return interpolateHex([34, 197, 94], [132, 204, 22], v / 0.3); // green -> lime
+  if (v < 0.52) return interpolateHex([132, 204, 22], [250, 204, 21], (v - 0.3) / 0.22); // lime -> yellow
+  if (v < 0.74) return interpolateHex([250, 204, 21], [249, 115, 22], (v - 0.52) / 0.22); // yellow -> orange
+  return interpolateHex([249, 115, 22], [220, 38, 38], (v - 0.74) / 0.26); // orange -> red
+}
+
+/**
+ * Generates a deterministic Urban Heat Island (UHI) dot-matrix grid centered
+ * on the city and shaped around its hotspot zones (cool green outskirts ->
+ * yellow/orange urban corridors -> red hotspot core), anchored to the city's
+ * live or selected-date temperature.
+ */
+export function generateUHIDotGrid(
+  city: City,
+  heatZones: HeatZone[],
+  urbanTemp: number,
+  ruralTemp: number,
+  gridSize: number = 13,
+): UHIDotPoint[] {
+  const random = seededRandom(`${city.id}-uhi-grid`);
+  const [centerLat, centerLng] = city.coordinates;
+  const latSpread = 0.055; // ~6.1 km radius
+  const lngSpread = 0.062; // ~6.5 km radius at Indian latitudes
+  const half = (gridSize - 1) / 2;
+
+  const zoneCenters = heatZones.slice(0, 4).map((zone, idx) => {
+    const len = zone.coordinates.length || 1;
+    const zLat = zone.coordinates.reduce((sum, p) => sum + p[0], 0) / len;
+    const zLng = zone.coordinates.reduce((sum, p) => sum + p[1], 0) / len;
+    return {
+      lat: zLat,
+      lng: zLng,
+      weight: idx === 0 ? 0.55 : idx === 1 ? 0.38 : 0.26,
+    };
+  });
+
+  const safeUrban = Number.isFinite(urbanTemp) ? urbanTemp : getSeasonalBaselineTemp(city);
+  const safeRural = Number.isFinite(ruralTemp) ? ruralTemp : safeUrban - 2.5;
+  const effectiveSpread = Math.max(2.6, Math.min(6.0, Math.abs(safeUrban - safeRural) + 1.4));
+  const coolerEdgeTemp = safeUrban - effectiveSpread * 0.45;
+
+  const rawPoints: Array<{ lat: number; lng: number; rawScore: number }> = [];
+  let minScore = Number.POSITIVE_INFINITY;
+  let maxScore = Number.NEGATIVE_INFINITY;
+
+  for (let i = 0; i < gridSize; i++) {
+    for (let j = 0; j < gridSize; j++) {
+      const ni = (i - half) / half; // -1..1
+      const nj = (j - half) / half; // -1..1
+      const lat = centerLat + ni * latSpread;
+      const lng = centerLng + nj * lngSpread;
+
+      // Primary radial UHI core falloff
+      const coreDist2 = ni * ni + nj * nj;
+      let score = Math.exp(-coreDist2 * 1.45) * 0.72;
+
+      // Add secondary thermal peaks aligned to actual hotspot zones (e.g. KR Market, Whitefield)
+      for (const z of zoneCenters) {
+        const dLat = (lat - z.lat) / (latSpread * 0.55);
+        const dLng = (lng - z.lng) / (lngSpread * 0.55);
+        score += Math.exp(-(dLat * dLat + dLng * dLng) * 1.35) * z.weight;
+      }
+
+      // Subtle deterministic urban texture (keeps outer ring visibly cooler & inner core hot)
+      score += (random() - 0.5) * 0.14;
+
+      if (score < minScore) minScore = score;
+      if (score > maxScore) maxScore = score;
+      rawPoints.push({ lat, lng, rawScore: score });
+    }
+  }
+
+  const span = Math.max(0.001, maxScore - minScore);
+
+  return rawPoints.map((pt, idx) => {
+    const intensity = Math.max(0, Math.min(1, (pt.rawScore - minScore) / span));
+    const deltaVsRural = Math.round(intensity * effectiveSpread * 10) / 10;
+    const temperature = Math.round((coolerEdgeTemp + deltaVsRural) * 10) / 10;
+    const band: UHIDotPoint['band'] =
+      intensity >= 0.74
+        ? 'Hotspot Core'
+        : intensity >= 0.52
+          ? 'Warm Urban'
+          : intensity >= 0.3
+            ? 'Mild'
+            : 'Cool Outskirts';
+
+    return {
+      id: `uhi-dot-${city.id}-${idx}`,
+      lat: pt.lat,
+      lng: pt.lng,
+      intensity,
+      temperature,
+      deltaVsRural,
+      color: getUHIIntensityColor(intensity),
+      band,
+    };
+  });
+}
+
 // Generate vegetation areas for the map
 export function generateVegetationAreas(city: City): VegetationArea[] {
   const random = seededRandom(`${city.id}-vegetation`);

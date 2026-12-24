@@ -4,6 +4,7 @@ import 'leaflet/dist/leaflet.css';
 import dynamic from 'next/dynamic';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  Circle,
   CircleMarker,
   MapContainer,
   Polygon,
@@ -18,7 +19,9 @@ import {
   generateInfrastructurePoints,
   generateRecommendations,
   generateSensorLocations,
+  generateUHIDotGrid,
   generateVegetationAreas,
+  getSeasonalBaselineTemp,
 } from '@/lib/data';
 import { useDashboardStore } from '@/lib/store';
 import {
@@ -106,7 +109,7 @@ export function HeatMap() {
   } = useDashboardStore();
 
   const [isMounted, setIsMounted] = useState(false);
-  const [mapStyle, setMapStyle] = useState<'clean' | 'dark' | 'satellite' | 'osm'>('clean');
+  const [mapStyle, setMapStyle] = useState<'clean' | 'dark' | 'satellite' | 'osm'>('satellite');
   const [showNasaGrid, setShowNasaGrid] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const {
@@ -161,6 +164,12 @@ export function HeatMap() {
       liveWeather?.maxTemp,
     );
   }, [selectedCity, selectedDate, liveWeather?.urbanTemp, liveWeather?.maxTemp]);
+
+  const uhiDotGrid = useMemo(() => {
+    const urbanBase = liveWeather?.urbanTemp ?? getSeasonalBaselineTemp(selectedCity, selectedDate);
+    const ruralBase = liveWeather?.ruralTemp ?? urbanBase - 2.6;
+    return generateUHIDotGrid(selectedCity, heatZones, urbanBase, ruralBase, 13);
+  }, [selectedCity, selectedDate, heatZones, liveWeather?.urbanTemp, liveWeather?.ruralTemp]);
 
   const recommendations = useMemo(() => {
     return generateRecommendations(selectedCity, selectedDate);
@@ -221,9 +230,38 @@ export function HeatMap() {
           maxZoom={19}
         />
 
-        {/* Heat layer: Heat zones (polygons) colored by absolute °C thermal scale */}
+        {/* Urban Heat Island Dot-Matrix Gradient (cool green outskirts -> yellow/orange -> red hotspot core) */}
         {activeLayers.includes('heat') &&
-          heatZones.map((zone) => {
+          !showNasaGrid &&
+          uhiDotGrid.map((dot) => (
+            <Circle
+              key={dot.id}
+              center={[dot.lat, dot.lng]}
+              radius={410}
+              pathOptions={{
+                fillColor: dot.color,
+                fillOpacity: 0.62,
+                color: '#ffffff',
+                weight: 0.6,
+                opacity: 0.28,
+              }}
+            >
+              <LeafletTooltip direction="top" sticky>
+                <div className="space-y-0.5">
+                  <p className="font-semibold text-white">{dot.band}</p>
+                  <p className="text-[10px] text-gray-200 tabular-nums">
+                    {dot.temperature.toFixed(1)}°C · +{dot.deltaVsRural.toFixed(1)}°C vs cool outskirts
+                  </p>
+                </div>
+              </LeafletTooltip>
+            </Circle>
+          ))}
+
+        {/* Heat layer: Hotspot zone outlines (subtle by default so the dot-matrix shines through) */}
+        {activeLayers.includes('heat') &&
+          heatZones.map((zone, idx) => {
+            const isSelected = zone.id === selectedHeatZone?.id;
+            const isPrimaryHotspot = idx === 0;
             const zoneColor = getThermalColor(zone.avgTemperature);
             const thermalLabel = getThermalLabel(zone.avgTemperature);
             return (
@@ -231,10 +269,11 @@ export function HeatMap() {
                 key={zone.id}
                 positions={zone.coordinates}
                 pathOptions={{
-                  fillColor: zoneColor,
-                  fillOpacity: 0.52,
-                  color: zone.id === selectedHeatZone?.id ? '#ffffff' : zoneColor,
-                  weight: zone.id === selectedHeatZone?.id ? 4 : 2.5,
+                  fillColor: isSelected || isPrimaryHotspot ? '#ef4444' : zoneColor,
+                  fillOpacity: isSelected ? 0.28 : isPrimaryHotspot ? 0.16 : 0.04,
+                  color: isSelected ? '#ffffff' : isPrimaryHotspot ? '#f97316' : zoneColor,
+                  weight: isSelected ? 3.5 : isPrimaryHotspot ? 2.5 : 1.2,
+                  opacity: isSelected ? 1 : isPrimaryHotspot ? 0.9 : 0.45,
                 }}
                 eventHandlers={{
                   click: () => {
