@@ -25,27 +25,37 @@ function hexToRgba(hex: string, alpha: number): string {
   return `rgba(${r}, ${g}, ${b}, ${alpha})`;
 }
 
+const HEAT_PANE_NAME = 'climoraHeatPane';
+
 /**
- * Smooth, continuous HTML5 canvas thermal heatmap overlay for Leaflet.
- * Renders soft radial temperature plumes (no grid, no dots) colored strictly
- * by real-world temperature (°C) via getThermalColor().
+ * Smooth, vivid HTML5 canvas thermal heatmap overlay for Leaflet.
+ * Mounts in a dedicated pane above tilePane (200) and below overlayPane (400)
+ * so colors are clearly visible over Satellite/Streets/Dark tiles while keeping
+ * polygons, markers, tooltips, and popups clickable above it.
  */
-export function SmoothHeatLayer({ points, opacity = 0.62 }: SmoothHeatLayerProps) {
+export function SmoothHeatLayer({ points, opacity = 0.78 }: SmoothHeatLayerProps) {
   const map = useMap();
 
   useEffect(() => {
-    const pane = map.getPanes().overlayPane;
-    if (!pane) return;
+    let pane = map.getPane(HEAT_PANE_NAME);
+    if (!pane) {
+      pane = map.createPane(HEAT_PANE_NAME);
+    }
+    // Strictly above tilePane (200) and strictly below overlayPane (400)
+    pane.style.zIndex = '350';
+    pane.style.pointerEvents = 'none';
 
     const canvas = document.createElement('canvas');
-    canvas.className = 'leaflet-zoom-hide';
     canvas.style.position = 'absolute';
     canvas.style.top = '0';
     canvas.style.left = '0';
     canvas.style.pointerEvents = 'none';
-    canvas.style.zIndex = '200';
     canvas.style.opacity = String(opacity);
+    canvas.style.filter = 'blur(20px)';
+    canvas.style.willChange = 'transform';
     pane.appendChild(canvas);
+
+    let rafId: number | null = null;
 
     const draw = () => {
       const size = map.getSize();
@@ -65,44 +75,41 @@ export function SmoothHeatLayer({ points, opacity = 0.62 }: SmoothHeatLayerProps
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, size.x, size.y);
 
-      const metersPerPixel = (() => {
-        const center = map.getCenter();
-        const p1 = map.latLngToContainerPoint(center);
-        const p2 = map.latLngToContainerPoint([center.lat, center.lng + 0.01]);
-        const pxDist = Math.abs(p2.x - p1.x);
-        const meters = 111320 * Math.cos((center.lat * Math.PI) / 180) * 0.01;
-        return pxDist > 0 ? meters / pxDist : 10;
-      })();
+      const center = map.getCenter();
+      const p1 = map.latLngToContainerPoint(center);
+      const p2 = map.latLngToContainerPoint([center.lat, center.lng + 0.01]);
+      const pxDist = Math.abs(p2.x - p1.x);
+      const meters = 111320 * Math.cos((center.lat * Math.PI) / 180) * 0.01;
+      const metersPerPixel = pxDist > 0 ? meters / pxDist : 10;
 
       for (const pt of points) {
         const pos = map.latLngToContainerPoint([pt.lat, pt.lng]);
-        const radiusPx = Math.max(42, Math.min(340, pt.radiusMeters / metersPerPixel));
+        const radiusPx = Math.max(58, Math.min(360, pt.radiusMeters / metersPerPixel));
 
-        // Skip points completely outside the viewport
         if (
-          pos.x + radiusPx < 0 ||
-          pos.x - radiusPx > size.x ||
-          pos.y + radiusPx < 0 ||
-          pos.y - radiusPx > size.y
+          pos.x + radiusPx < -40 ||
+          pos.x - radiusPx > size.x + 40 ||
+          pos.y + radiusPx < -40 ||
+          pos.y - radiusPx > size.y + 40
         ) {
           continue;
         }
 
         const coreColor = getThermalColor(pt.maxTemperature);
         const midColor = getThermalColor(pt.temperature);
-        const outerColor = getThermalColor(pt.temperature - 3.5);
+        const outerColor = getThermalColor(pt.temperature - 3);
 
         const gradient = ctx.createRadialGradient(
           pos.x,
           pos.y,
-          radiusPx * 0.06,
+          radiusPx * 0.05,
           pos.x,
           pos.y,
           radiusPx,
         );
-        gradient.addColorStop(0, hexToRgba(coreColor, 0.88));
-        gradient.addColorStop(0.38, hexToRgba(midColor, 0.56));
-        gradient.addColorStop(0.72, hexToRgba(outerColor, 0.24));
+        gradient.addColorStop(0, hexToRgba(coreColor, 0.96));
+        gradient.addColorStop(0.42, hexToRgba(midColor, 0.72));
+        gradient.addColorStop(0.76, hexToRgba(outerColor, 0.34));
         gradient.addColorStop(1, hexToRgba(outerColor, 0));
 
         ctx.fillStyle = gradient;
@@ -112,11 +119,21 @@ export function SmoothHeatLayer({ points, opacity = 0.62 }: SmoothHeatLayerProps
       }
     };
 
+    const scheduleDraw = () => {
+      if (rafId !== null) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(draw);
+    };
+
     draw();
-    map.on('moveend zoomend resize', draw);
+    map.on('move zoom moveend zoomend resize viewreset', scheduleDraw);
+
+    const resizeObserver = new ResizeObserver(scheduleDraw);
+    resizeObserver.observe(map.getContainer());
 
     return () => {
-      map.off('moveend zoomend resize', draw);
+      if (rafId !== null) cancelAnimationFrame(rafId);
+      resizeObserver.disconnect();
+      map.off('move zoom moveend zoomend resize viewreset', scheduleDraw);
       if (canvas.parentNode === pane) {
         pane.removeChild(canvas);
       }

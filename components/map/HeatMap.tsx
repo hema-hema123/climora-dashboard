@@ -184,11 +184,40 @@ export function HeatMap() {
         lng,
         temperature: zone.avgTemperature,
         maxTemperature: zone.maxTemperature,
-        radiusMeters: 2400 + zone.area * 650,
+        radiusMeters: 2800 + zone.area * 800,
       };
     });
     return [cityHalo, ...zoneClouds];
   }, [selectedCity, selectedDate, heatZones, liveWeather?.urbanTemp, liveWeather?.maxTemp]);
+
+  // Fallback 5x5 grid shown ONLY when the user clicks "5×5 Grid" and live Open-Meteo grid is unavailable
+  const fallbackGridPoints = useMemo(() => {
+    const urbanBase = liveWeather?.urbanTemp ?? getSeasonalBaselineTemp(selectedCity, selectedDate);
+    const maxBase = liveWeather?.maxTemp ?? urbanBase + 2.5;
+    const minBase = liveWeather?.minTemp ?? urbanBase - 2.5;
+    const pts = [];
+    const spread = 0.08;
+    for (let i = 0; i < 5; i++) {
+      for (let j = 0; j < 5; j++) {
+        const ni = (i - 2) / 2;
+        const nj = (j - 2) / 2;
+        const dist = Math.sqrt(ni * ni + nj * nj);
+        const temp = Math.round((urbanBase + Math.exp(-dist * 1.1) * 2.4 - 0.8) * 10) / 10;
+        pts.push({
+          lat: selectedCity.coordinates[0] + ni * spread,
+          lng: selectedCity.coordinates[1] + nj * spread * 1.15,
+          temperature: temp,
+          maxTemperature: Math.round(Math.max(temp + 0.5, maxBase) * 10) / 10,
+          minTemperature: Math.round(minBase * 10) / 10,
+          mode: (liveWeather?.mode ?? 'live') as 'live' | 'historical' | 'forecast',
+        });
+      }
+    }
+    return pts;
+  }, [selectedCity, selectedDate, liveWeather]);
+
+  const activeGridPoints =
+    liveHeatGrid && liveHeatGrid.length > 0 ? liveHeatGrid : fallbackGridPoints;
 
   const recommendations = useMemo(() => {
     return generateRecommendations(selectedCity, selectedDate);
@@ -249,11 +278,14 @@ export function HeatMap() {
           maxZoom={19}
         />
 
-        {/* Smooth continuous thermal heatmap (no grid, no dots) colored by real °C temperature */}
-        {activeLayers.includes('heat') && <SmoothHeatLayer points={heatCloudPoints} opacity={0.62} />}
+        {/* Smooth continuous thermal heatmap (default, no grid). Hidden only when user clicks "5×5 Grid" */}
+        {activeLayers.includes('heat') && !showNasaGrid && (
+          <SmoothHeatLayer points={heatCloudPoints} opacity={0.78} />
+        )}
 
-        {/* Heat layer: Subtle zone outlines so the smooth heatmap shows through cleanly */}
+        {/* Heat layer: Crisp temperature-colored zone outlines (subtle fill so smooth heatmap dominates) */}
         {activeLayers.includes('heat') &&
+          !showNasaGrid &&
           heatZones.map((zone, idx) => {
             const isSelected = zone.id === selectedHeatZone?.id;
             const isPrimaryHotspot = idx === 0;
@@ -265,10 +297,10 @@ export function HeatMap() {
                 positions={zone.coordinates}
                 pathOptions={{
                   fillColor: zoneColor,
-                  fillOpacity: isSelected ? 0.24 : isPrimaryHotspot ? 0.14 : 0.04,
+                  fillOpacity: isSelected ? 0.34 : isPrimaryHotspot ? 0.24 : 0.14,
                   color: isSelected ? '#ffffff' : zoneColor,
-                  weight: isSelected ? 3.5 : isPrimaryHotspot ? 2.2 : 1.2,
-                  opacity: isSelected ? 1 : isPrimaryHotspot ? 0.9 : 0.5,
+                  weight: isSelected ? 3.5 : isPrimaryHotspot ? 2.5 : 1.6,
+                  opacity: isSelected ? 1 : 0.85,
                 }}
                 eventHandlers={{
                   click: () => {
@@ -300,20 +332,20 @@ export function HeatMap() {
             );
           })}
 
-        {/* Open-Meteo 5x5 Live / Selected-Date Heat Grid Layer */}
+        {/* 5x5 Thermal Grid Overlay — strictly shown ONLY when user clicks "5×5 Grid" */}
         {activeLayers.includes('heat') &&
           showNasaGrid &&
-          liveHeatGrid?.map((point, idx) => (
+          activeGridPoints.map((point, idx) => (
             <CircleMarker
               key={`live-grid-${idx}`}
               center={[point.lat, point.lng]}
               radius={14}
               pathOptions={{
                 fillColor: getThermalColor(point.temperature),
-                fillOpacity: 0.55,
+                fillOpacity: 0.72,
                 color: '#ffffff',
-                weight: 1,
-                opacity: 0.7,
+                weight: 1.2,
+                opacity: 0.85,
               }}
             >
               <LeafletTooltip direction="top" offset={[0, -6]}>
