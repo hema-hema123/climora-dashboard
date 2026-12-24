@@ -220,50 +220,63 @@ export function Sidebar() {
           <div className="border-t border-white/[0.07] pt-4">
             <h3 className="mb-2.5 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-gray-400">
               <ThermometerSun className="h-3.5 w-3.5 text-orange-400" />
-              UHI Thermal Map
+              Temperature Scale
             </h3>
             <div className="space-y-2 rounded-lg bg-[#0f161d] border border-white/[0.06] p-2.5">
               <div
                 className="h-2.5 w-full rounded-full"
                 style={{
                   background:
-                    'linear-gradient(90deg, #22c55e 0%, #84cc16 28%, #facc15 52%, #f97316 74%, #dc2626 100%)',
+                    'linear-gradient(90deg, #1e40af 0%, #2563eb 15%, #06b6d4 24%, #14b8a6 32%, #22c55e 38%, #84cc16 44%, #facc15 50%, #f59e0b 59%, #f97316 71%, #dc2626 85%, #7f1d1d 100%)',
                 }}
                 aria-hidden="true"
               />
-              <div className="space-y-1.5 pt-1 text-[11px] text-gray-300 border-t border-white/[0.06]">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="flex items-center gap-2">
-                    <span className="h-2.5 w-2.5 rounded-full bg-[#22c55e] shrink-0" />
-                    Cool Outskirts
-                  </span>
-                  <span className="text-[10px] text-gray-400">Low UHI</span>
-                </div>
-                <div className="flex items-center justify-between gap-2">
-                  <span className="flex items-center gap-2">
-                    <span className="h-2.5 w-2.5 rounded-full bg-[#facc15] shrink-0" />
-                    Mild / Warm
-                  </span>
-                  <span className="text-[10px] text-gray-400">Transition</span>
-                </div>
-                <div className="flex items-center justify-between gap-2">
-                  <span className="flex items-center gap-2">
-                    <span className="h-2.5 w-2.5 rounded-full bg-[#f97316] shrink-0" />
-                    Warm Urban
-                  </span>
-                  <span className="text-[10px] text-gray-400">Elevated</span>
-                </div>
-                <div className="flex items-center justify-between gap-2">
-                  <span className="flex items-center gap-2">
-                    <span className="h-2.5 w-2.5 rounded-full bg-[#dc2626] shrink-0" />
-                    Hotspot Core
-                  </span>
-                  <span className="text-[10px] text-gray-400">Peak Heat</span>
-                </div>
+              <div className="flex justify-between text-[9px] tabular-nums text-gray-400">
+                <span>10°</span>
+                <span>18°</span>
+                <span>23°</span>
+                <span>27°</span>
+                <span>34°</span>
+                <span>39°</span>
+                <span>44°+</span>
+              </div>
+              <div className="grid grid-cols-2 gap-x-2 gap-y-1 pt-1 text-[10px] text-gray-300 border-t border-white/[0.06]">
+                <span className="flex items-center gap-1.5">
+                  <span className="h-2 w-2 rounded-full bg-[#2563eb] shrink-0" />
+                  Cold (≤15°C)
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <span className="h-2 w-2 rounded-full bg-[#06b6d4] shrink-0" />
+                  Cool (16–20°C)
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <span className="h-2 w-2 rounded-full bg-[#22c55e] shrink-0" />
+                  Mild (21–24°C)
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <span className="h-2 w-2 rounded-full bg-[#84cc16] shrink-0" />
+                  Warm (25–26°C)
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <span className="h-2 w-2 rounded-full bg-[#facc15] shrink-0" />
+                  Hotter (27–32°C)
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <span className="h-2 w-2 rounded-full bg-[#f97316] shrink-0" />
+                  Hot (33–38°C)
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <span className="h-2 w-2 rounded-full bg-[#dc2626] shrink-0" />
+                  Very Hot (39–43°C)
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <span className="h-2 w-2 rounded-full bg-[#7f1d1d] shrink-0" />
+                  Extreme (≥44°C)
+                </span>
               </div>
               <p className="border-t border-white/[0.06] pt-1.5 text-[10px] text-gray-500 leading-snug">
-                Relative Urban Heat Island intensity anchored to {selectedCity.name}&apos;s live
-                {liveWeather ? ` ${liveWeather.urbanTemp.toFixed(1)}°C` : ''} air temperature.
+                Smooth heatmap colored by real °C temperature
+                {liveWeather ? ` (now ${liveWeather.urbanTemp.toFixed(1)}°C in ${selectedCity.name})` : ''}.
               </p>
             </div>
           </div>

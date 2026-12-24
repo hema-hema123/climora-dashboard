@@ -4,7 +4,6 @@ import 'leaflet/dist/leaflet.css';
 import dynamic from 'next/dynamic';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Circle,
   CircleMarker,
   MapContainer,
   Polygon,
@@ -19,7 +18,6 @@ import {
   generateInfrastructurePoints,
   generateRecommendations,
   generateSensorLocations,
-  generateUHIDotGrid,
   generateVegetationAreas,
   getSeasonalBaselineTemp,
 } from '@/lib/data';
@@ -30,6 +28,7 @@ import {
   getThermalColor,
   getThermalLabel,
 } from '@/lib/utils';
+import { type HeatCloudPoint, SmoothHeatLayer } from './SmoothHeatLayer';
 
 const DEFAULT_MAPBOX_TOKEN =
   typeof atob !== 'undefined'
@@ -165,11 +164,31 @@ export function HeatMap() {
     );
   }, [selectedCity, selectedDate, liveWeather?.urbanTemp, liveWeather?.maxTemp]);
 
-  const uhiDotGrid = useMemo(() => {
+  // Smooth continuous thermal heatmap points derived from real live/date data + hotspot zones
+  const heatCloudPoints = useMemo<HeatCloudPoint[]>(() => {
     const urbanBase = liveWeather?.urbanTemp ?? getSeasonalBaselineTemp(selectedCity, selectedDate);
-    const ruralBase = liveWeather?.ruralTemp ?? urbanBase - 2.6;
-    return generateUHIDotGrid(selectedCity, heatZones, urbanBase, ruralBase, 13);
-  }, [selectedCity, selectedDate, heatZones, liveWeather?.urbanTemp, liveWeather?.ruralTemp]);
+    const maxBase = liveWeather?.maxTemp ?? urbanBase + 2.5;
+    const cityHalo: HeatCloudPoint = {
+      lat: selectedCity.coordinates[0],
+      lng: selectedCity.coordinates[1],
+      temperature: urbanBase,
+      maxTemperature: Math.max(urbanBase + 1.5, maxBase),
+      radiusMeters: 6200,
+    };
+    const zoneClouds: HeatCloudPoint[] = heatZones.map((zone) => {
+      const len = zone.coordinates.length || 1;
+      const lat = zone.coordinates.reduce((sum, p) => sum + p[0], 0) / len;
+      const lng = zone.coordinates.reduce((sum, p) => sum + p[1], 0) / len;
+      return {
+        lat,
+        lng,
+        temperature: zone.avgTemperature,
+        maxTemperature: zone.maxTemperature,
+        radiusMeters: 2400 + zone.area * 650,
+      };
+    });
+    return [cityHalo, ...zoneClouds];
+  }, [selectedCity, selectedDate, heatZones, liveWeather?.urbanTemp, liveWeather?.maxTemp]);
 
   const recommendations = useMemo(() => {
     return generateRecommendations(selectedCity, selectedDate);
@@ -230,34 +249,10 @@ export function HeatMap() {
           maxZoom={19}
         />
 
-        {/* Urban Heat Island Dot-Matrix Gradient (cool green outskirts -> yellow/orange -> red hotspot core) */}
-        {activeLayers.includes('heat') &&
-          !showNasaGrid &&
-          uhiDotGrid.map((dot) => (
-            <Circle
-              key={dot.id}
-              center={[dot.lat, dot.lng]}
-              radius={410}
-              pathOptions={{
-                fillColor: dot.color,
-                fillOpacity: 0.62,
-                color: '#ffffff',
-                weight: 0.6,
-                opacity: 0.28,
-              }}
-            >
-              <LeafletTooltip direction="top" sticky>
-                <div className="space-y-0.5">
-                  <p className="font-semibold text-white">{dot.band}</p>
-                  <p className="text-[10px] text-gray-200 tabular-nums">
-                    {dot.temperature.toFixed(1)}°C · +{dot.deltaVsRural.toFixed(1)}°C vs cool outskirts
-                  </p>
-                </div>
-              </LeafletTooltip>
-            </Circle>
-          ))}
+        {/* Smooth continuous thermal heatmap (no grid, no dots) colored by real °C temperature */}
+        {activeLayers.includes('heat') && <SmoothHeatLayer points={heatCloudPoints} opacity={0.62} />}
 
-        {/* Heat layer: Hotspot zone outlines (subtle by default so the dot-matrix shines through) */}
+        {/* Heat layer: Subtle zone outlines so the smooth heatmap shows through cleanly */}
         {activeLayers.includes('heat') &&
           heatZones.map((zone, idx) => {
             const isSelected = zone.id === selectedHeatZone?.id;
@@ -269,11 +264,11 @@ export function HeatMap() {
                 key={zone.id}
                 positions={zone.coordinates}
                 pathOptions={{
-                  fillColor: isSelected || isPrimaryHotspot ? '#ef4444' : zoneColor,
-                  fillOpacity: isSelected ? 0.28 : isPrimaryHotspot ? 0.16 : 0.04,
-                  color: isSelected ? '#ffffff' : isPrimaryHotspot ? '#f97316' : zoneColor,
-                  weight: isSelected ? 3.5 : isPrimaryHotspot ? 2.5 : 1.2,
-                  opacity: isSelected ? 1 : isPrimaryHotspot ? 0.9 : 0.45,
+                  fillColor: zoneColor,
+                  fillOpacity: isSelected ? 0.24 : isPrimaryHotspot ? 0.14 : 0.04,
+                  color: isSelected ? '#ffffff' : zoneColor,
+                  weight: isSelected ? 3.5 : isPrimaryHotspot ? 2.2 : 1.2,
+                  opacity: isSelected ? 1 : isPrimaryHotspot ? 0.9 : 0.5,
                 }}
                 eventHandlers={{
                   click: () => {
